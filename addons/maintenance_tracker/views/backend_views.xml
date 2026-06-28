@@ -20,14 +20,22 @@
                         <group string="بيانات العميل">
                             <field name="customer_name"/>
                             <field name="customer_phone"/>
+                            <field name="customer_email"/>
                         </group>
                         <group string="بيانات الجهاز">
                             <field name="device_name"/>
                             <field name="cost"/>
+                            <field name="priority"/>
+                            <field name="expected_date"/>
                         </group>
                     </group>
                     <group string="وصف المشكلة">
                         <field name="description" nolabel="1"/>
+                    </group>
+                    <group string="تفاصيل إدارية">
+                        <field name="technician_id"/>
+                        <field name="request_origin" readonly="1"/>
+                        <field name="internal_notes" nolabel="1"/>
                     </group>
                 </sheet>
             </form>
@@ -44,8 +52,9 @@
                 <field name="customer_name"/>
                 <field name="customer_phone"/>
                 <field name="device_name"/>
-                <field name="cost"/>
+                <field name="priority"/>
                 <field name="stage"/>
+                <field name="request_origin"/>
             </tree>
         </field>
     </record>

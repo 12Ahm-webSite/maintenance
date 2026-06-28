@@ -14,6 +14,7 @@ Maintenance Tracker
     'depends': ['base', 'website'],
     'data': [
         'security/ir.model.access.csv',
+        'data/maintenance_sequence.xml',
         'views/backend_views.xml',
         'views/frontend_templates.xml',
     ],

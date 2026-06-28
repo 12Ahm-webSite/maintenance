@@ -208,6 +208,12 @@
                                         </button>
                                     </form>
 
+                                    <div class="text-center mt-3">
+                                        <a href="/maintenance/request" class="text-decoration-none">
+                                            <small>هل تريد تقديم طلب صيانة جديد؟ اضغط هنا</small>
+                                        </a>
+                                    </div>
+
                                     <!-- Error Alert -->
                                     <t t-if="error_message">
                                         <div class="alert alert-danger d-flex align-items-center mt-4 mb-0 rounded-3 border-0 shadow-sm" role="alert">
@@ -341,4 +347,150 @@
         </t>
     </template>
 
+    <template id="maintenance_request_page" name="صفحة إنشاء طلب صيانة">
+        <t t-call="website.layout">
+            <style>
+                #wrapwrap > header#top,
+                #wrapwrap > footer {
+                    display: none !important;
+                }
+                #wrapwrap {
+                    min-height: 100vh;
+                }
+                #wrap {
+                    padding: 0 !important;
+                    margin: 0 !important;
+                }
+                .maintenance-hero {
+                    background: linear-gradient(135deg, #eef2f9 0%, #dce8f7 50%, #e8f0fb 100%);
+                    min-height: 100vh;
+                    padding: 60px 15px;
+                    display: flex;
+                    align-items: center;
+                }
+                .maintenance-card {
+                    border-radius: 18px;
+                    border: none;
+                }
+                .maintenance-icon-circle {
+                    width: 72px;
+                    height: 72px;
+                    border-radius: 50%;
+                    background: linear-gradient(135deg, #4e7df0, #6c5ce7);
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    margin: 0 auto 18px auto;
+                    box-shadow: 0 8px 20px rgba(78, 125, 240, 0.35);
+                }
+                .maintenance-icon-circle i {
+                    color: #fff;
+                    font-size: 30px;
+                }
+                .btn-track {
+                    background: linear-gradient(135deg, #4e7df0, #6c5ce7);
+                    border: none;
+                    color: #fff;
+                    border-radius: 12px;
+                    padding: 14px;
+                    font-weight: 600;
+                    transition: all 0.25s ease;
+                }
+                .btn-track:hover {
+                    transform: translateY(-2px);
+                    box-shadow: 0 10px 20px rgba(78, 125, 240, 0.3);
+                    color: #fff;
+                }
+            </style>
+            <div class="maintenance-hero">
+                <div class="container">
+                    <div class="row justify-content-center">
+                        <div class="col-lg-7 col-md-9">
+                            <div class="card maintenance-card shadow-lg">
+                                <div class="card-body p-4 p-md-5">
+                                    <div class="text-center mb-4">
+                                        <div class="maintenance-icon-circle">
+                                            <i class="fa fa-wrench"/>
+                                        </div>
+                                        <h2 class="fw-bold mb-2" style="color:#2d3142;">تقديم طلب صيانة جديد</h2>
+                                        <p class="text-muted mb-0">املأ البيانات وسنتواصل معك لتأكيد الطلب.</p>
+                                    </div>
+
+                                    <t t-if="success_message">
+                                        <div class="alert alert-success d-flex align-items-start mb-4 rounded-3 border-0 shadow-sm" role="alert">
+                                            <i class="fa fa-check-circle fs-4 me-3 mt-1"/>
+                                            <div>
+                                                <strong class="d-block">نجاح</strong>
+                                                <span t-esc="success_message"/>
+                                                <t t-if="ticket">
+                                                    <div class="mt-2 small text-muted">
+                                                        رقم التتبع: <strong t-esc="ticket.name"/> - الحالة الحالية: <strong t-esc="ticket_status"/>
+                                                        <br/>
+                                                        <a t-att-href="'/maintenance/track?track_number=%s' % ticket.name" class="text-decoration-none">عرض الحالة الآن</a>
+                                                    </div>
+                                                </t>
+                                            </div>
+                                        </div>
+                                    </t>
+
+                                    <t t-if="error_message">
+                                        <div class="alert alert-danger d-flex align-items-center mb-4 rounded-3 border-0 shadow-sm" role="alert">
+                                            <i class="fa fa-exclamation-triangle fs-4 me-3"/>
+                                            <div>
+                                                <strong class="d-block">تنبيه</strong>
+                                                <span t-esc="error_message"/>
+                                            </div>
+                                        </div>
+                                    </t>
+
+                                    <form action="/maintenance/request" method="POST" class="mt-4">
+                                        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                        <div class="mb-3">
+                                            <label class="form-label">اسم العميل</label>
+                                            <input type="text" name="customer_name" class="form-control" required="required" t-att-value="values.get('customer_name', '')"/>
+                                        </div>
+                                        <div class="mb-3">
+                                            <label class="form-label">رقم الهاتف</label>
+                                            <input type="text" name="customer_phone" class="form-control" required="required" t-att-value="values.get('customer_phone', '')"/>
+                                        </div>
+                                        <div class="mb-3">
+                                            <label class="form-label">البريد الإلكتروني</label>
+                                            <input type="email" name="customer_email" class="form-control" t-att-value="values.get('customer_email', '')"/>
+                                        </div>
+                                        <div class="row">
+                                            <div class="col-md-6 mb-3">
+                                                <label class="form-label">نوع الجهاز</label>
+                                                <input type="text" name="device_name" class="form-control" required="required" t-att-value="values.get('device_name', '')"/>
+                                            </div>
+                                            <div class="col-md-6 mb-3">
+                                                <label class="form-label">تاريخ التسليم المتوقع</label>
+                                                <input type="date" name="expected_date" class="form-control" t-att-value="values.get('expected_date', '')"/>
+                                            </div>
+                                        </div>
+                                        <div class="mb-3">
+                                            <label class="form-label">وصف المشكلة</label>
+                                            <textarea name="description" class="form-control" rows="5" required="required"><t t-esc="values.get('description', '')"/></textarea>
+                                        </div>
+                                        <div class="mb-3">
+                                            <label class="form-label">التكلفة المتوقعة (اختيارية)</label>
+                                            <input type="text" name="cost" class="form-control" t-att-value="values.get('cost', '')"/>
+                                        </div>
+                                        <button type="submit" class="btn btn-track btn-lg w-100">
+                                            <i class="fa fa-paper-plane me-2"/> إرسال الطلب
+                                        </button>
+                                    </form>
+
+                                    <div class="text-center mt-3">
+                                        <a href="/maintenance/track" class="text-decoration-none">
+                                            <small>تتبع حالة طلب سابق</small>
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </t>
+    </template>
 </odoo>
