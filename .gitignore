@@ -1,0 +1,44 @@
+# Python bytecode and caches
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.egg-info/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
+
+# IDE/editor files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Odoo / local runtime files
+*.log
+*.pid
+*.sqlite3
+*.pot
+odoo_log.txt
+
+# Docker local data
+postgres_data/
+odoo_data/
+
+# Local environment files
+.env
+.env.*
+config/*.local
+
+# Build artifacts
+build/
+dist/
+.eggs/
+docs

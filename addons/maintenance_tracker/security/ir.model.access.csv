@@ -1,0 +1,4 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_maintenance_ticket_admin,maintenance.ticket.admin,model_maintenance_ticket,base.group_system,1,1,1,1
+access_maintenance_ticket_user,maintenance.ticket.user,model_maintenance_ticket,base.group_user,1,1,1,1
+access_maintenance_ticket_public,maintenance.ticket.public,model_maintenance_ticket,base.group_public,1,0,0,0

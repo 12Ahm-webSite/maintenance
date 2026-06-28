@@ -1,0 +1,344 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <template id="maintenance_track_page" name="صفحة تتبع الصيانة">
+        <t t-call="website.layout">
+
+            <style>
+                /* ===== إخفاء الهيدر والفوتر الخاصين بالموقع لهذه الصفحة فقط ===== */
+                #wrapwrap > header#top,
+                #wrapwrap > footer {
+                    display: none !important;
+                }
+                #wrapwrap {
+                    min-height: 100vh;
+                }
+                #wrap {
+                    padding: 0 !important;
+                    margin: 0 !important;
+                }
+
+                .maintenance-hero {
+                    background: linear-gradient(135deg, #eef2f9 0%, #dce8f7 50%, #e8f0fb 100%);
+                    min-height: 100vh;
+                    padding: 60px 15px;
+                    display: flex;
+                    align-items: center;
+                }
+                .maintenance-card {
+                    border-radius: 18px;
+                    border: none;
+                }
+                .maintenance-icon-circle {
+                    width: 72px;
+                    height: 72px;
+                    border-radius: 50%;
+                    background: linear-gradient(135deg, #4e7df0, #6c5ce7);
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    margin: 0 auto 18px auto;
+                    box-shadow: 0 8px 20px rgba(78, 125, 240, 0.35);
+                }
+                .maintenance-icon-circle i {
+                    color: #fff;
+                    font-size: 30px;
+                }
+                .search-input-group {
+                    border-radius: 12px;
+                    overflow: hidden;
+                    box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+                }
+                .search-input-group .form-control {
+                    border: 1px solid #e1e5ee;
+                    border-right: none;
+                    padding: 14px 16px;
+                }
+                .search-input-group .form-control:focus {
+                    box-shadow: none;
+                    border-color: #4e7df0;
+                }
+                .search-input-group .input-group-text {
+                    background: #fff;
+                    border: 1px solid #e1e5ee;
+                    border-left: none;
+                    color: #4e7df0;
+                }
+                .btn-track {
+                    background: linear-gradient(135deg, #4e7df0, #6c5ce7);
+                    border: none;
+                    color: #fff;
+                    border-radius: 12px;
+                    padding: 14px;
+                    font-weight: 600;
+                    transition: all 0.25s ease;
+                }
+                .btn-track:hover {
+                    transform: translateY(-2px);
+                    box-shadow: 0 10px 20px rgba(78, 125, 240, 0.3);
+                    color: #fff;
+                }
+                .result-badge {
+                    font-size: 0.95rem;
+                    padding: 8px 16px;
+                    border-radius: 30px;
+                }
+                .info-row {
+                    border-bottom: 1px solid #f0f1f5;
+                    padding: 14px 0;
+                }
+                .info-row:last-child {
+                    border-bottom: none;
+                }
+                .info-label {
+                    color: #8a92a6;
+                    font-size: 0.85rem;
+                    margin-bottom: 4px;
+                }
+                .info-value {
+                    font-weight: 600;
+                    color: #2d3142;
+                    font-size: 1.02rem;
+                }
+
+                /* ===== Timeline ===== */
+                .progress-timeline {
+                    display: flex;
+                    align-items: flex-start;
+                    justify-content: space-between;
+                    position: relative;
+                    padding: 30px 0 10px 0;
+                }
+                .progress-timeline::before {
+                    content: '';
+                    position: absolute;
+                    top: 45px;
+                    left: 5%;
+                    right: 5%;
+                    height: 4px;
+                    background: #e6e9f0;
+                    z-index: 0;
+                    border-radius: 4px;
+                }
+                .progress-timeline .timeline-step {
+                    position: relative;
+                    z-index: 1;
+                    flex: 1;
+                    text-align: center;
+                    display: flex;
+                    flex-direction: column;
+                    align-items: center;
+                }
+                .timeline-dot {
+                    width: 38px;
+                    height: 38px;
+                    border-radius: 50%;
+                    background: #e6e9f0;
+                    color: #aab1c4;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    font-size: 16px;
+                    margin-bottom: 10px;
+                    transition: all 0.3s ease;
+                    border: 3px solid #fff;
+                }
+                .timeline-step.is-done .timeline-dot {
+                    background: #28a745;
+                    color: #fff;
+                }
+                .timeline-step.is-current .timeline-dot {
+                    background: #4e7df0;
+                    color: #fff;
+                    box-shadow: 0 0 0 6px rgba(78, 125, 240, 0.18);
+                }
+                .timeline-step.is-current .timeline-label {
+                    color: #4e7df0;
+                    font-weight: 700;
+                }
+                .timeline-label {
+                    font-size: 0.78rem;
+                    color: #9aa1b4;
+                    max-width: 90px;
+                    line-height: 1.3;
+                }
+                .timeline-step.is-done .timeline-label {
+                    color: #28a745;
+                    font-weight: 600;
+                }
+                @media (max-width: 576px) {
+                    .timeline-label { font-size: 0.68rem; max-width: 60px; }
+                    .timeline-dot { width: 30px; height: 30px; font-size: 13px; }
+                    .progress-timeline::before { top: 38px; }
+                }
+            </style>
+
+            <div class="maintenance-hero">
+                <div class="container">
+                    <div class="row justify-content-center">
+                        <div class="col-lg-7 col-md-9">
+
+                            <!-- Search Card -->
+                            <div class="card maintenance-card shadow-lg">
+                                <div class="card-body p-4 p-md-5">
+
+                                    <div class="text-center mb-4">
+                                        <div class="maintenance-icon-circle">
+                                            <i class="fa fa-wrench"/>
+                                        </div>
+                                        <h2 class="fw-bold mb-2" style="color:#2d3142;">مرحباً بك في مركز الصيانة الذكي</h2>
+                                        <p class="text-muted mb-0">أدخل رقم تتبع جهازك لمعرفة حالته فوراً</p>
+                                    </div>
+
+                                    <form action="/maintenance/track" method="POST" class="mt-4">
+                                        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                        <div class="input-group input-group-lg search-input-group mb-3">
+                                            <input type="text"
+                                                   name="track_number"
+                                                   class="form-control"
+                                                   placeholder="مثال: MT00001"
+                                                   t-att-value="track_number"
+                                                   required="required"/>
+                                            <span class="input-group-text">
+                                                <i class="fa fa-search"/>
+                                            </span>
+                                        </div>
+                                        <button type="submit" class="btn btn-track btn-lg w-100">
+                                            <i class="fa fa-search me-2"/> بحث عن الطلب
+                                        </button>
+                                    </form>
+
+                                    <!-- Error Alert -->
+                                    <t t-if="error_message">
+                                        <div class="alert alert-danger d-flex align-items-center mt-4 mb-0 rounded-3 border-0 shadow-sm" role="alert">
+                                            <i class="fa fa-exclamation-triangle fs-4 me-3"/>
+                                            <div>
+                                                <strong class="d-block">تنبيه</strong>
+                                                <span t-esc="error_message"/>
+                                            </div>
+                                        </div>
+                                    </t>
+
+                                </div>
+                            </div>
+
+                            <!-- Result Card -->
+                            <t t-if="ticket">
+                                <div class="card maintenance-card shadow-lg mt-4">
+                                    <div class="card-body p-4 p-md-5">
+
+                                        <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+                                            <div>
+                                                <h4 class="fw-bold mb-0" style="color:#2d3142;">تفاصيل الطلب</h4>
+                                                <span class="text-muted small">رقم التتبع: <strong t-esc="ticket.name"/></span>
+                                            </div>
+
+                                            <t t-if="ticket.stage == 'draft'">
+                                                <span class="badge bg-secondary result-badge">استلمنا الجهاز</span>
+                                            </t>
+                                            <t t-if="ticket.stage == 'under_review'">
+                                                <span class="badge bg-warning text-dark result-badge">تحت الفحص</span>
+                                            </t>
+                                            <t t-if="ticket.stage == 'repairing'">
+                                                <span class="badge bg-info text-dark result-badge">جاري الإصلاح</span>
+                                            </t>
+                                            <t t-if="ticket.stage == 'ready'">
+                                                <span class="badge bg-primary result-badge">جاهز للتسليم</span>
+                                            </t>
+                                            <t t-if="ticket.stage == 'delivered'">
+                                                <span class="badge bg-success result-badge">تم التسليم</span>
+                                            </t>
+                                        </div>
+
+                                        <!-- Visual Timeline -->
+                                        <div class="progress-timeline mb-4">
+
+                                            <t t-set="stages_order" t-value="['draft', 'under_review', 'repairing', 'ready', 'delivered']"/>
+                                            <t t-set="current_index" t-value="stages_order.index(ticket.stage)"/>
+
+                                            <div t-attf-class="timeline-step #{'is-done' if current_index > 0 else ('is-current' if current_index == 0 else '')}">
+                                                <div class="timeline-dot">
+                                                    <t t-if="current_index > 0"><i class="fa fa-check"/></t>
+                                                    <t t-else=""><i class="fa fa-box"/></t>
+                                                </div>
+                                                <span class="timeline-label">استلمنا الجهاز</span>
+                                            </div>
+
+                                            <div t-attf-class="timeline-step #{'is-done' if current_index > 1 else ('is-current' if current_index == 1 else '')}">
+                                                <div class="timeline-dot">
+                                                    <t t-if="current_index > 1"><i class="fa fa-check"/></t>
+                                                    <t t-else=""><i class="fa fa-search"/></t>
+                                                </div>
+                                                <span class="timeline-label">تحت الفحص</span>
+                                            </div>
+
+                                            <div t-attf-class="timeline-step #{'is-done' if current_index > 2 else ('is-current' if current_index == 2 else '')}">
+                                                <div class="timeline-dot">
+                                                    <t t-if="current_index > 2"><i class="fa fa-check"/></t>
+                                                    <t t-else=""><i class="fa fa-cogs"/></t>
+                                                </div>
+                                                <span class="timeline-label">جاري الإصلاح</span>
+                                            </div>
+
+                                            <div t-attf-class="timeline-step #{'is-done' if current_index > 3 else ('is-current' if current_index == 3 else '')}">
+                                                <div class="timeline-dot">
+                                                    <t t-if="current_index > 3"><i class="fa fa-check"/></t>
+                                                    <t t-else=""><i class="fa fa-box-open"/></t>
+                                                </div>
+                                                <span class="timeline-label">جاهز للتسليم</span>
+                                            </div>
+
+                                            <div t-attf-class="timeline-step #{'is-current' if current_index == 4 else ''}">
+                                                <div class="timeline-dot">
+                                                    <i class="fa fa-flag-checkered"/>
+                                                </div>
+                                                <span class="timeline-label">تم التسليم</span>
+                                            </div>
+
+                                        </div>
+
+                                        <hr class="my-4"/>
+
+                                        <!-- Details -->
+                                        <div class="row">
+                                            <div class="col-md-6">
+                                                <div class="info-row">
+                                                    <div class="info-label">اسم العميل</div>
+                                                    <div class="info-value" t-esc="ticket.customer_name"/>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <div class="info-row">
+                                                    <div class="info-label">نوع الجهاز</div>
+                                                    <div class="info-value" t-esc="ticket.device_name"/>
+                                                </div>
+                                            </div>
+                                            <div class="col-12">
+                                                <div class="info-row">
+                                                    <div class="info-label">وصف المشكلة</div>
+                                                    <div class="info-value" t-esc="ticket.description"/>
+                                                </div>
+                                            </div>
+                                            <div class="col-12">
+                                                <div class="info-row">
+                                                    <div class="info-label">تكلفة الصيانة</div>
+                                                    <div class="info-value text-success fs-5">
+                                                        <t t-esc="ticket.cost"/> ريال
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                    </div>
+                                </div>
+                            </t>
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </t>
+    </template>
+
+</odoo>

@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Form View -->
+    <record id="view_maintenance_ticket_form" model="ir.ui.view">
+        <field name="name">maintenance.ticket.form</field>
+        <field name="model">maintenance.ticket</field>
+        <field name="arch" type="xml">
+            <form string="طلب صيانة">
+                <header>
+                    <field name="stage" widget="statusbar" statusbar_visible="draft,under_review,repairing,ready,delivered"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name" readonly="1"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group string="بيانات العميل">
+                            <field name="customer_name"/>
+                            <field name="customer_phone"/>
+                        </group>
+                        <group string="بيانات الجهاز">
+                            <field name="device_name"/>
+                            <field name="cost"/>
+                        </group>
+                    </group>
+                    <group string="وصف المشكلة">
+                        <field name="description" nolabel="1"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Tree View -->
+    <record id="view_maintenance_ticket_tree" model="ir.ui.view">
+        <field name="name">maintenance.ticket.tree</field>
+        <field name="model">maintenance.ticket</field>
+        <field name="arch" type="xml">
+            <tree string="طلبات الصيانة" decoration-success="stage=='delivered'" decoration-info="stage=='ready'">
+                <field name="name"/>
+                <field name="customer_name"/>
+                <field name="customer_phone"/>
+                <field name="device_name"/>
+                <field name="cost"/>
+                <field name="stage"/>
+            </tree>
+        </field>
+    </record>
+
+    <!-- Search View -->
+    <record id="view_maintenance_ticket_search" model="ir.ui.view">
+        <field name="name">maintenance.ticket.search</field>
+        <field name="model">maintenance.ticket</field>
+        <field name="arch" type="xml">
+            <search string="بحث في طلبات الصيانة">
+                <field name="name"/>
+                <field name="customer_name"/>
+                <field name="customer_phone"/>
+                <filter string="جاري الإصلاح" name="filter_repairing" domain="[('stage','=','repairing')]"/>
+                <filter string="جاهز للتسليم" name="filter_ready" domain="[('stage','=','ready')]"/>
+                <group expand="0" string="تجميع حسب">
+                    <filter string="الحالة" name="group_stage" context="{'group_by':'stage'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- Action -->
+    <record id="action_maintenance_ticket" model="ir.actions.act_window">
+        <field name="name">طلبات الصيانة</field>
+        <field name="res_model">maintenance.ticket</field>
+        <field name="view_mode">tree,form</field>
+        <field name="search_view_id" ref="view_maintenance_ticket_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                لا توجد طلبات صيانة حالياً. قم بإنشاء طلب جديد.
+            </p>
+        </field>
+    </record>
+
+    <!-- Menu -->
+    <menuitem id="menu_maintenance_tracker_root"
+              name="تتبع الصيانة"
+              sequence="10"/>
+
+    <menuitem id="menu_maintenance_ticket"
+              name="طلبات الصيانة"
+              parent="menu_maintenance_tracker_root"
+              action="action_maintenance_ticket"
+              sequence="1"/>
+
+</odoo>
