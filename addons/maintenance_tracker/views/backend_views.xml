@@ -8,34 +8,44 @@
         <field name="arch" type="xml">
             <form string="طلب صيانة">
                 <header>
-                    <field name="stage" widget="statusbar" statusbar_visible="draft,under_review,repairing,ready,delivered"/>
+                    <field name="stage" widget="statusbar" statusbar_visible="draft,under_review,repairing,ready,delivered,suspended,rejected"/>
                 </header>
                 <sheet>
                     <div class="oe_title">
                         <h1>
                             <field name="name" readonly="1"/>
                         </h1>
+                        <div class="mt-2">
+                            <span class="badge bg-info">
+                                رمز التتبع العام: <field name="tracking_code" readonly="1"/>
+                            </span>
+                        </div>
                     </div>
                     <group>
                         <group string="بيانات العميل">
+                            <field name="customer_id"/>
                             <field name="customer_name"/>
                             <field name="customer_phone"/>
                             <field name="customer_email"/>
                         </group>
                         <group string="بيانات الجهاز">
+                            <field name="tracking_code" readonly="1"/>
                             <field name="device_name"/>
                             <field name="cost"/>
                             <field name="priority"/>
                             <field name="expected_date"/>
+                            <field name="create_date" readonly="1"/>
+                            <field name="technician_id"/>
                         </group>
                     </group>
                     <group string="وصف المشكلة">
                         <field name="description" nolabel="1"/>
                     </group>
                     <group string="تفاصيل إدارية">
-                        <field name="technician_id"/>
                         <field name="request_origin" readonly="1"/>
+                        <field name="stage"/>
                         <field name="internal_notes" nolabel="1"/>
+                        <field name="attachment_ids" widget="many2many_binary"/>
                     </group>
                 </sheet>
             </form>
@@ -49,10 +59,15 @@
         <field name="arch" type="xml">
             <tree string="طلبات الصيانة" decoration-success="stage=='delivered'" decoration-info="stage=='ready'">
                 <field name="name"/>
+                <field name="tracking_code"/>
                 <field name="customer_name"/>
                 <field name="customer_phone"/>
                 <field name="device_name"/>
+                <field name="customer_id"/>
                 <field name="priority"/>
+                <field name="expected_date"/>
+                <field name="create_date"/>
+                <field name="technician_id"/>
                 <field name="stage"/>
                 <field name="request_origin"/>
             </tree>
@@ -70,6 +85,8 @@
                 <field name="customer_phone"/>
                 <filter string="جاري الإصلاح" name="filter_repairing" domain="[('stage','=','repairing')]"/>
                 <filter string="جاهز للتسليم" name="filter_ready" domain="[('stage','=','ready')]"/>
+                <filter string="معلق" name="filter_suspended" domain="[('stage','=','suspended')]"/>
+                <filter string="مرفوض" name="filter_rejected" domain="[('stage','=','rejected')]"/>
                 <group expand="0" string="تجميع حسب">
                     <filter string="الحالة" name="group_stage" context="{'group_by':'stage'}"/>
                 </group>

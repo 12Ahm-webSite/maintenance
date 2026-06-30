@@ -1,0 +1,291 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Sample partner customers -->
+    <record id="partner_ahmed" model="res.partner">
+        <field name="name">أحمد المحمد</field>
+        <field name="phone">07701234567</field>
+        <field name="email">ahmed@example.com</field>
+    </record>
+    <record id="partner_huda" model="res.partner">
+        <field name="name">هدى علي</field>
+        <field name="phone">07709876543</field>
+        <field name="email">huda@example.com</field>
+    </record>
+    <record id="partner_yousef" model="res.partner">
+        <field name="name">يوسف الخطيب</field>
+        <field name="phone">07707654321</field>
+        <field name="email">yousef@example.com</field>
+    </record>
+    <record id="partner_sara" model="res.partner">
+        <field name="name">سارة ناصر</field>
+        <field name="phone">07705544332</field>
+        <field name="email">sara@example.com</field>
+    </record>
+    <record id="partner_mohannad" model="res.partner">
+        <field name="name">مهند جميل</field>
+        <field name="phone">07702223344</field>
+        <field name="email">mohannad@example.com</field>
+    </record>
+
+    <!-- Sample maintenance tickets -->
+    <record id="maintenance_ticket_1" model="maintenance.ticket">
+        <field name="customer_id" ref="partner_ahmed"/>
+        <field name="customer_name">أحمد المحمد</field>
+        <field name="customer_phone">07701234567</field>
+        <field name="customer_email">ahmed@example.com</field>
+        <field name="device_name">هاتف ذكي</field>
+        <field name="description">الشاشة لا تضيء بعد السقوط.</field>
+        <field name="cost">120.00</field>
+        <field name="priority">high</field>
+        <field name="expected_date">2026-07-05</field>
+        <field name="stage">under_review</field>
+        <field name="request_origin">backend</field>
+    </record>
+    <record id="maintenance_ticket_2" model="maintenance.ticket">
+        <field name="customer_id" ref="partner_huda"/>
+        <field name="customer_name">هدى علي</field>
+        <field name="customer_phone">07709876543</field>
+        <field name="customer_email">huda@example.com</field>
+        <field name="device_name">حاسوب محمول</field>
+        <field name="description">لا يعمل بعد تحديث النظام.</field>
+        <field name="cost">260.00</field>
+        <field name="priority">medium</field>
+        <field name="expected_date">2026-07-10</field>
+        <field name="stage">repairing</field>
+        <field name="request_origin">backend</field>
+    </record>
+    <record id="maintenance_ticket_3" model="maintenance.ticket">
+        <field name="customer_id" ref="partner_yousef"/>
+        <field name="customer_name">يوسف الخطيب</field>
+        <field name="customer_phone">07707654321</field>
+        <field name="customer_email">yousef@example.com</field>
+        <field name="device_name">تلفاز ذكي</field>
+        <field name="description">الصوت يعمل لكن لا تظهر الصورة.</field>
+        <field name="cost">190.00</field>
+        <field name="priority">low</field>
+        <field name="expected_date">2026-07-12</field>
+        <field name="stage">draft</field>
+        <field name="request_origin">backend</field>
+    </record>
+    <record id="maintenance_ticket_4" model="maintenance.ticket">
+        <field name="customer_id" ref="partner_sara"/>
+        <field name="customer_name">سارة ناصر</field>
+        <field name="customer_phone">07705544332</field>
+        <field name="customer_email">sara@example.com</field>
+        <field name="device_name">جهاز لوحي</field>
+        <field name="description">الشاحن لا يتعرف على الجهاز.</field>
+        <field name="cost">150.00</field>
+        <field name="priority">medium</field>
+        <field name="expected_date">2026-07-01</field>
+        <field name="stage">ready</field>
+        <field name="request_origin">backend</field>
+    </record>
+    <record id="maintenance_ticket_5" model="maintenance.ticket">
+        <field name="customer_id" ref="partner_mohannad"/>
+        <field name="customer_name">مهند جميل</field>
+        <field name="customer_phone">07702223344</field>
+        <field name="customer_email">mohannad@example.com</field>
+        <field name="device_name">جهاز لابتوب</field>
+        <field name="description">الكيبورد لا يستجيب لبعض الأزرار.</field>
+        <field name="cost">90.00</field>
+        <field name="priority">low</field>
+        <field name="expected_date">2026-07-03</field>
+        <field name="stage">delivered</field>
+        <field name="request_origin">backend</field>
+    </record>
+    <record id="maintenance_ticket_6" model="maintenance.ticket">
+        <field name="customer_id" ref="partner_ahmed"/>
+        <field name="customer_name">أحمد المحمد</field>
+        <field name="customer_phone">07701234567</field>
+        <field name="customer_email">ahmed@example.com</field>
+        <field name="device_name">طابعة</field>
+        <field name="description">لا تطبع الأوراق كاملة.</field>
+        <field name="cost">130.00</field>
+        <field name="priority">medium</field>
+        <field name="expected_date">2026-07-08</field>
+        <field name="stage">suspended</field>
+        <field name="request_origin">backend</field>
+    </record>
+    <record id="maintenance_ticket_7" model="maintenance.ticket">
+        <field name="customer_id" ref="partner_huda"/>
+        <field name="customer_name">هدى علي</field>
+        <field name="customer_phone">07709876543</field>
+        <field name="customer_email">huda@example.com</field>
+        <field name="device_name">جهاز كاميرا</field>
+        <field name="description">الصورة تظهر مشوشة وغير واضحة.</field>
+        <field name="cost">210.00</field>
+        <field name="priority">high</field>
+        <field name="expected_date">2026-07-14</field>
+        <field name="stage">rejected</field>
+        <field name="request_origin">backend</field>
+    </record>
+    <record id="maintenance_ticket_8" model="maintenance.ticket">
+        <field name="customer_id" ref="partner_yousef"/>
+        <field name="customer_name">يوسف الخطيب</field>
+        <field name="customer_phone">07707654321</field>
+        <field name="customer_email">yousef@example.com</field>
+        <field name="device_name">راوتر</field>
+        <field name="description">الإنترنت ينقطع بشكل متكرر.</field>
+        <field name="cost">75.00</field>
+        <field name="priority">medium</field>
+        <field name="expected_date">2026-07-07</field>
+        <field name="stage">under_review</field>
+        <field name="request_origin">backend</field>
+    </record>
+    <record id="maintenance_ticket_9" model="maintenance.ticket">
+        <field name="customer_id" ref="partner_sara"/>
+        <field name="customer_name">سارة ناصر</field>
+        <field name="customer_phone">07705544332</field>
+        <field name="customer_email">sara@example.com</field>
+        <field name="device_name">كمبيوتر مكتبي</field>
+        <field name="description">جهاز بطيء جداً عند التشغيل.</field>
+        <field name="cost">110.00</field>
+        <field name="priority">high</field>
+        <field name="expected_date">2026-07-09</field>
+        <field name="stage">repairing</field>
+        <field name="request_origin">backend</field>
+    </record>
+    <record id="maintenance_ticket_10" model="maintenance.ticket">
+        <field name="customer_id" ref="partner_mohannad"/>
+        <field name="customer_name">مهند جميل</field>
+        <field name="customer_phone">07702223344</field>
+        <field name="customer_email">mohannad@example.com</field>
+        <field name="device_name">ماوس</field>
+        <field name="description">زر الفأرة الأيسر لا يعمل.</field>
+        <field name="cost">40.00</field>
+        <field name="priority">low</field>
+        <field name="expected_date">2026-07-02</field>
+        <field name="stage">draft</field>
+        <field name="request_origin">backend</field>
+    </record>
+    <record id="maintenance_ticket_11" model="maintenance.ticket">
+        <field name="customer_id" ref="partner_ahmed"/>
+        <field name="customer_name">أحمد المحمد</field>
+        <field name="customer_phone">07701234567</field>
+        <field name="customer_email">ahmed@example.com</field>
+        <field name="device_name">سماعات</field>
+        <field name="description">لا يوجد صوت في الجهة اليمنى.</field>
+        <field name="cost">55.00</field>
+        <field name="priority">low</field>
+        <field name="expected_date">2026-07-06</field>
+        <field name="stage">ready</field>
+        <field name="request_origin">backend</field>
+    </record>
+    <record id="maintenance_ticket_12" model="maintenance.ticket">
+        <field name="customer_id" ref="partner_huda"/>
+        <field name="customer_name">هدى علي</field>
+        <field name="customer_phone">07709876543</field>
+        <field name="customer_email">huda@example.com</field>
+        <field name="device_name">سماعة رأس</field>
+        <field name="description">الميكروفون لا يلتقط الصوت.</field>
+        <field name="cost">70.00</field>
+        <field name="priority">medium</field>
+        <field name="expected_date">2026-07-11</field>
+        <field name="stage">repairing</field>
+        <field name="request_origin">backend</field>
+    </record>
+    <record id="maintenance_ticket_13" model="maintenance.ticket">
+        <field name="customer_id" ref="partner_yousef"/>
+        <field name="customer_name">يوسف الخطيب</field>
+        <field name="customer_phone">07707654321</field>
+        <field name="customer_email">yousef@example.com</field>
+        <field name="device_name">هاتف قديم</field>
+        <field name="description">بطارية الجهاز تنفد بسرعة.</field>
+        <field name="cost">85.00</field>
+        <field name="priority">high</field>
+        <field name="expected_date">2026-07-04</field>
+        <field name="stage">under_review</field>
+        <field name="request_origin">backend</field>
+    </record>
+    <record id="maintenance_ticket_14" model="maintenance.ticket">
+        <field name="customer_id" ref="partner_sara"/>
+        <field name="customer_name">سارة ناصر</field>
+        <field name="customer_phone">07705544332</field>
+        <field name="customer_email">sara@example.com</field>
+        <field name="device_name">كاميرا مراقبة</field>
+        <field name="description">الصورة تصبح سوداء فجأة.</field>
+        <field name="cost">180.00</field>
+        <field name="priority">medium</field>
+        <field name="expected_date">2026-07-05</field>
+        <field name="stage">delivered</field>
+        <field name="request_origin">backend</field>
+    </record>
+    <record id="maintenance_ticket_15" model="maintenance.ticket">
+        <field name="customer_id" ref="partner_mohannad"/>
+        <field name="customer_name">مهند جميل</field>
+        <field name="customer_phone">07702223344</field>
+        <field name="customer_email">mohannad@example.com</field>
+        <field name="device_name">حاسوب لوحي</field>
+        <field name="description">لوحة اللمس لا تستجيب أحياناً.</field>
+        <field name="cost">145.00</field>
+        <field name="priority">high</field>
+        <field name="expected_date">2026-07-13</field>
+        <field name="stage">suspended</field>
+        <field name="request_origin">backend</field>
+    </record>
+    <record id="maintenance_ticket_16" model="maintenance.ticket">
+        <field name="customer_id" ref="partner_ahmed"/>
+        <field name="customer_name">أحمد المحمد</field>
+        <field name="customer_phone">07701234567</field>
+        <field name="customer_email">ahmed@example.com</field>
+        <field name="device_name">شاحن لابتوب</field>
+        <field name="description">التوصيل لا يعمل بشكل ثابت.</field>
+        <field name="cost">60.00</field>
+        <field name="priority">medium</field>
+        <field name="expected_date">2026-07-08</field>
+        <field name="stage">under_review</field>
+        <field name="request_origin">backend</field>
+    </record>
+    <record id="maintenance_ticket_17" model="maintenance.ticket">
+        <field name="customer_id" ref="partner_huda"/>
+        <field name="customer_name">هدى علي</field>
+        <field name="customer_phone">07709876543</field>
+        <field name="customer_email">huda@example.com</field>
+        <field name="device_name">ساعة ذكية</field>
+        <field name="description">الشاشة لا تستجيب للمس.</field>
+        <field name="cost">95.00</field>
+        <field name="priority">high</field>
+        <field name="expected_date">2026-07-16</field>
+        <field name="stage">draft</field>
+        <field name="request_origin">backend</field>
+    </record>
+    <record id="maintenance_ticket_18" model="maintenance.ticket">
+        <field name="customer_id" ref="partner_yousef"/>
+        <field name="customer_name">يوسف الخطيب</field>
+        <field name="customer_phone">07707654321</field>
+        <field name="customer_email">yousef@example.com</field>
+        <field name="device_name">مايكروفون</field>
+        <field name="description">التسجيل يقطع بعد بضع ثواني.</field>
+        <field name="cost">65.00</field>
+        <field name="priority">low</field>
+        <field name="expected_date">2026-07-04</field>
+        <field name="stage">repairing</field>
+        <field name="request_origin">backend</field>
+    </record>
+    <record id="maintenance_ticket_19" model="maintenance.ticket">
+        <field name="customer_id" ref="partner_sara"/>
+        <field name="customer_name">سارة ناصر</field>
+        <field name="customer_phone">07705544332</field>
+        <field name="customer_email">sara@example.com</field>
+        <field name="device_name">هاتف ذكي</field>
+        <field name="description">الكاميرا لا تعمل في الوضع الليلي.</field>
+        <field name="cost">115.00</field>
+        <field name="priority">medium</field>
+        <field name="expected_date">2026-07-15</field>
+        <field name="stage">ready</field>
+        <field name="request_origin">backend</field>
+    </record>
+    <record id="maintenance_ticket_20" model="maintenance.ticket">
+        <field name="customer_id" ref="partner_mohannad"/>
+        <field name="customer_name">مهند جميل</field>
+        <field name="customer_phone">07702223344</field>
+        <field name="customer_email">mohannad@example.com</field>
+        <field name="device_name">تلفاز منزلي</field>
+        <field name="description">التلفاز يغلق نفسه بعد تشغيله.</field>
+        <field name="cost">175.00</field>
+        <field name="priority">high</field>
+        <field name="expected_date">2026-07-18</field>
+        <field name="stage">delivered</field>
+        <field name="request_origin">backend</field>
+    </record>
+</odoo>

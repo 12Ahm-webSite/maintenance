@@ -1,28 +1,280 @@
+import logging
+import random
+import time
+
 from odoo import http, fields
 from odoo.http import request
 
+_logger = logging.getLogger(__name__)
+
+# === Security constants ===
+RATE_LIMIT_MAX_REQUESTS = 10       # Max requests per window
+RATE_LIMIT_WINDOW_SECONDS = 60     # Time window in seconds
+MAX_FAILED_ATTEMPTS = 3             # Failed attempts before CAPTCHA
+MAX_FAILED_ATTEMPTS_BEFORE_BLOCK = 6  # Failed attempts before temporary block
+BLOCK_DURATION_SECONDS = 300       # Block duration (5 minutes)
+
 
 class MaintenanceTrackerController(http.Controller):
+
+    # =====================================================================
+    # Helper methods
+    # =====================================================================
+
+    def _get_client_ip(self):
+        """Extract the real client IP from request headers."""
+        forwarded = request.httprequest.headers.get('X-Forwarded-For')
+        if forwarded:
+            return forwarded.split(',')[0].strip()
+        return request.httprequest.remote_addr or 'unknown'
+
+    def _get_session_key(self):
+        """Rate limiting key: combination of session and IP."""
+        ip = self._get_client_ip()
+        session_id = request.session.sid or 'anonymous'
+        return f'{ip}:{session_id}'
+
+    def _check_rate_limit(self):
+        """Check if the current session/IP has exceeded the rate limit.
+        Returns (is_blocked: bool, error_msg: str | None).
+        """
+        now = time.time()
+        key = self._get_session_key()
+        session = request.session
+
+        # Retrieve stored data
+        rate_data = session.get('maintenance_rate_data', {})
+        window_start = rate_data.get('window_start', now)
+        request_count = rate_data.get('request_count', 0)
+
+        # Reset window if expired
+        if now - window_start > RATE_LIMIT_WINDOW_SECONDS:
+            window_start = now
+            request_count = 0
+
+        request_count += 1
+
+        # Store updated data
+        session['maintenance_rate_data'] = {
+            'window_start': window_start,
+            'request_count': request_count,
+        }
+
+        if request_count > RATE_LIMIT_MAX_REQUESTS:
+            retry_after = int(RATE_LIMIT_WINDOW_SECONDS - (now - window_start))
+            _logger.warning(
+                "Rate limit exceeded for %s: %d requests in window",
+                key, request_count
+            )
+            return (
+                True,
+                f'لقد تجاوزت الحد المسموح من المحاولات. الرجاء الانتظار {retry_after} ثانية.'
+            )
+
+        return (False, None)
+
+    def _check_attempt_limit(self):
+        """Check failed-attempt limits. Returns (is_blocked: bool, needs_captcha: bool, error_msg: str | None)."""
+        now = time.time()
+        session = request.session
+
+        attempt_data = session.get('maintenance_attempt_data', {})
+        failed_count = attempt_data.get('failed_count', 0)
+        block_until = attempt_data.get('block_until', 0)
+
+        # Check if currently blocked
+        if block_until > now:
+            remaining_seconds = int(block_until - now)
+            return (
+                True,
+                False,
+                f'تم حظر المحاولات مؤقتاً. الرجاء الانتظار {remaining_seconds} ثانية.'
+            )
+
+        # Clear expired block
+        if block_until and block_until <= now:
+            session['maintenance_attempt_data'] = {}
+            failed_count = 0
+
+        needs_captcha = failed_count >= MAX_FAILED_ATTEMPTS
+
+        return (False, needs_captcha, None)
+
+    def _record_failed_attempt(self):
+        """Increment failed attempt counter."""
+        session = request.session
+        attempt_data = session.get('maintenance_attempt_data', {})
+        failed_count = attempt_data.get('failed_count', 0) + 1
+
+        if failed_count >= MAX_FAILED_ATTEMPTS_BEFORE_BLOCK:
+            attempt_data['block_until'] = time.time() + BLOCK_DURATION_SECONDS
+            _logger.warning(
+                "Client %s blocked for %d seconds after %d failed attempts",
+                self._get_client_ip(), BLOCK_DURATION_SECONDS, failed_count
+            )
+
+        attempt_data['failed_count'] = failed_count
+        session['maintenance_attempt_data'] = attempt_data
+
+    def _reset_attempt_counter(self):
+        """Reset failed attempt counter on successful search."""
+        request.session['maintenance_attempt_data'] = {}
+
+    def _generate_captcha(self):
+        """Generate a simple math CAPTCHA challenge.
+        Returns (question: str, session_answer_key: str).
+        """
+        a = random.randint(3, 15)
+        b = random.randint(1, 10)
+        op = random.choice(['+', '-'])
+
+        if op == '+':
+            answer = a + b
+            question = f'{a} + {b} = ؟'
+        else:
+            # Ensure non-negative result
+            if a < b:
+                a, b = b, a
+            answer = a - b
+            question = f'{a} - {b} = ؟'
+
+        session_key = f'maintenance_captcha_{request.session.sid}'
+        request.session[session_key] = answer
+        return question, session_key
+
+    def _verify_captcha(self, session_key, user_answer):
+        """Verify the user's CAPTCHA answer."""
+        if not session_key or user_answer is None:
+            return False
+        session_key = str(session_key)
+        correct_answer = request.session.pop(session_key, None)
+        if correct_answer is None:
+            return False
+        try:
+            return int(user_answer) == correct_answer
+        except (ValueError, TypeError):
+            return False
+
+    def _log_audit_search(self, ticket_id, tracking_code, success):
+        """Log a search attempt in the audit log."""
+        try:
+            ip = self._get_client_ip()
+            audit_vals = {
+                'ticket_id': ticket_id if ticket_id else None,
+                'action_type': 'search',
+                'old_value': tracking_code,
+                'new_value': 'نجاح' if success else 'فشل',
+                'user_info': f'IP: {ip}',
+            }
+            request.env['maintenance.ticket.audit'].sudo().create(audit_vals)
+        except Exception as e:
+            _logger.warning("Failed to log audit search: %s", e)
+
+    # =====================================================================
+    # Route: Track maintenance ticket
+    # =====================================================================
 
     @http.route('/maintenance/track', type='http', auth='public', website=True, methods=['GET', 'POST'], csrf=True)
     def maintenance_track(self, **kwargs):
         ticket = None
         error_message = None
         track_number = kwargs.get('track_number', '').strip() if kwargs.get('track_number') else None
+        captcha_question = None
+        captcha_session_key = None
+        needs_captcha = False
 
-        if track_number:
+        # --- Rate limiting check ---
+        is_rate_blocked, rate_error = self._check_rate_limit()
+        if is_rate_blocked:
+            return request.render('maintenance_tracker.maintenance_track_page', {
+                'ticket': None,
+                'error_message': rate_error,
+                'track_number': track_number or '',
+                'captcha_question': None,
+                'captcha_session_key': None,
+                'needs_captcha': False,
+            })
+
+        # --- Attempt limit check ---
+        is_attempt_blocked, needs_captcha, attempt_error = self._check_attempt_limit()
+        if is_attempt_blocked:
+            return request.render('maintenance_tracker.maintenance_track_page', {
+                'ticket': None,
+                'error_message': attempt_error,
+                'track_number': track_number or '',
+                'captcha_question': None,
+                'captcha_session_key': None,
+                'needs_captcha': False,
+            })
+
+        if request.httprequest.method == 'POST' and track_number:
+            # If CAPTCHA is required, verify it
+            if needs_captcha:
+                captcha_session_key = kwargs.get('captcha_session_key', '')
+                user_captcha = kwargs.get('captcha_answer', '').strip()
+                if not self._verify_captcha(captcha_session_key, user_captcha):
+                    self._record_failed_attempt()
+                    error_message = 'إجابة التحقق غير صحيحة. يرجى المحاولة مرة أخرى.'
+                    # Generate new CAPTCHA
+                    captcha_question, captcha_session_key = self._generate_captcha()
+                    return request.render('maintenance_tracker.maintenance_track_page', {
+                        'ticket': None,
+                        'error_message': error_message,
+                        'track_number': track_number,
+                        'captcha_question': captcha_question,
+                        'captcha_session_key': captcha_session_key,
+                        'needs_captcha': True,
+                    })
+
+            # Search by tracking_code (not sequential name)
             ticket = request.env['maintenance.ticket'].sudo().search(
-                [('name', '=', track_number)], limit=1
+                [('tracking_code', '=', track_number)], limit=1
             )
-            if not ticket:
-                error_message = "رقم الطلب غير صحيح"
-                ticket = None
+
+            if ticket:
+                self._reset_attempt_counter()
+                self._log_audit_search(ticket.id, track_number, success=True)
+                error_message = None
+            else:
+                self._record_failed_attempt()
+                self._log_audit_search(None, track_number, success=False)
+                error_message = 'رمز التتبع غير صحيح. يرجى التحقق من الرقم والمحاولة مرة أخرى.'
+
+        # Generate CAPTCHA if needed (for GET or after failed search)
+        if needs_captcha or (request.httprequest.method == 'POST' and not ticket and error_message):
+            is_attempt_blocked, needs_captcha, attempt_error = self._check_attempt_limit()
+            if is_attempt_blocked:
+                return request.render('maintenance_tracker.maintenance_track_page', {
+                    'ticket': None,
+                    'error_message': attempt_error,
+                    'track_number': track_number or '',
+                    'captcha_question': None,
+                    'captcha_session_key': None,
+                    'needs_captcha': False,
+                })
+            if needs_captcha and not captcha_question:
+                captcha_question, captcha_session_key = self._generate_captcha()
+
+        # Load stage history for display
+        stage_history = []
+        if ticket:
+            stage_history = ticket.stage_history_ids.sudo().filtered(
+                lambda h: h.action_type == 'status_change'
+            )
 
         return request.render('maintenance_tracker.maintenance_track_page', {
             'ticket': ticket,
             'error_message': error_message,
             'track_number': track_number or '',
+            'captcha_question': captcha_question,
+            'captcha_session_key': captcha_session_key,
+            'needs_captcha': needs_captcha,
+            'stage_history': stage_history,
         })
+
+    # =====================================================================
+    # Route: Submit maintenance request
+    # =====================================================================
 
     @http.route('/maintenance/request', type='http', auth='public', website=True, methods=['GET', 'POST'], csrf=True)
     def maintenance_request(self, **kwargs):
@@ -79,7 +331,7 @@ class MaintenanceTrackerController(http.Controller):
                         'request_origin': 'website',
                     }
                     ticket = request.env['maintenance.ticket'].sudo().create(vals)
-                    success_message = 'تم إنشاء الطلب بنجاح. رقم التتبع: %s' % ticket.name
+                    success_message = 'تم إنشاء الطلب بنجاح. رمز التتبع: %s' % ticket.tracking_code
                     values = {
                         'customer_name': '',
                         'customer_phone': '',

@@ -15,6 +15,8 @@ Maintenance Tracker
     'data': [
         'security/ir.model.access.csv',
         'data/maintenance_sequence.xml',
+        # Demo Data
+        'data/maintenance_demo_data.xml',
         'views/backend_views.xml',
         'views/frontend_templates.xml',
     ],

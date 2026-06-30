@@ -4,174 +4,14 @@
     <template id="maintenance_track_page" name="صفحة تتبع الصيانة">
         <t t-call="website.layout">
 
-            <style>
-                /* ===== إخفاء الهيدر والفوتر الخاصين بالموقع لهذه الصفحة فقط ===== */
-                #wrapwrap > header#top,
-                #wrapwrap > footer {
-                    display: none !important;
-                }
-                #wrapwrap {
-                    min-height: 100vh;
-                }
-                #wrap {
-                    padding: 0 !important;
-                    margin: 0 !important;
-                }
+            <link rel="stylesheet" type="text/css" href="/maintenance_tracker/static/src/css/maintenance.css"/>
+            <script type="text/javascript" src="/maintenance_tracker/static/src/js/maintenance.js"></script>
 
-                .maintenance-hero {
-                    background: linear-gradient(135deg, #eef2f9 0%, #dce8f7 50%, #e8f0fb 100%);
-                    min-height: 100vh;
-                    padding: 60px 15px;
-                    display: flex;
-                    align-items: center;
-                }
-                .maintenance-card {
-                    border-radius: 18px;
-                    border: none;
-                }
-                .maintenance-icon-circle {
-                    width: 72px;
-                    height: 72px;
-                    border-radius: 50%;
-                    background: linear-gradient(135deg, #4e7df0, #6c5ce7);
-                    display: flex;
-                    align-items: center;
-                    justify-content: center;
-                    margin: 0 auto 18px auto;
-                    box-shadow: 0 8px 20px rgba(78, 125, 240, 0.35);
-                }
-                .maintenance-icon-circle i {
-                    color: #fff;
-                    font-size: 30px;
-                }
-                .search-input-group {
-                    border-radius: 12px;
-                    overflow: hidden;
-                    box-shadow: 0 2px 10px rgba(0,0,0,0.04);
-                }
-                .search-input-group .form-control {
-                    border: 1px solid #e1e5ee;
-                    border-right: none;
-                    padding: 14px 16px;
-                }
-                .search-input-group .form-control:focus {
-                    box-shadow: none;
-                    border-color: #4e7df0;
-                }
-                .search-input-group .input-group-text {
-                    background: #fff;
-                    border: 1px solid #e1e5ee;
-                    border-left: none;
-                    color: #4e7df0;
-                }
-                .btn-track {
-                    background: linear-gradient(135deg, #4e7df0, #6c5ce7);
-                    border: none;
-                    color: #fff;
-                    border-radius: 12px;
-                    padding: 14px;
-                    font-weight: 600;
-                    transition: all 0.25s ease;
-                }
-                .btn-track:hover {
-                    transform: translateY(-2px);
-                    box-shadow: 0 10px 20px rgba(78, 125, 240, 0.3);
-                    color: #fff;
-                }
-                .result-badge {
-                    font-size: 0.95rem;
-                    padding: 8px 16px;
-                    border-radius: 30px;
-                }
-                .info-row {
-                    border-bottom: 1px solid #f0f1f5;
-                    padding: 14px 0;
-                }
-                .info-row:last-child {
-                    border-bottom: none;
-                }
-                .info-label {
-                    color: #8a92a6;
-                    font-size: 0.85rem;
-                    margin-bottom: 4px;
-                }
-                .info-value {
-                    font-weight: 600;
-                    color: #2d3142;
-                    font-size: 1.02rem;
-                }
-
-                /* ===== Timeline ===== */
-                .progress-timeline {
-                    display: flex;
-                    align-items: flex-start;
-                    justify-content: space-between;
-                    position: relative;
-                    padding: 30px 0 10px 0;
-                }
-                .progress-timeline::before {
-                    content: '';
-                    position: absolute;
-                    top: 45px;
-                    left: 5%;
-                    right: 5%;
-                    height: 4px;
-                    background: #e6e9f0;
-                    z-index: 0;
-                    border-radius: 4px;
-                }
-                .progress-timeline .timeline-step {
-                    position: relative;
-                    z-index: 1;
-                    flex: 1;
-                    text-align: center;
-                    display: flex;
-                    flex-direction: column;
-                    align-items: center;
-                }
-                .timeline-dot {
-                    width: 38px;
-                    height: 38px;
-                    border-radius: 50%;
-                    background: #e6e9f0;
-                    color: #aab1c4;
-                    display: flex;
-                    align-items: center;
-                    justify-content: center;
-                    font-size: 16px;
-                    margin-bottom: 10px;
-                    transition: all 0.3s ease;
-                    border: 3px solid #fff;
-                }
-                .timeline-step.is-done .timeline-dot {
-                    background: #28a745;
-                    color: #fff;
-                }
-                .timeline-step.is-current .timeline-dot {
-                    background: #4e7df0;
-                    color: #fff;
-                    box-shadow: 0 0 0 6px rgba(78, 125, 240, 0.18);
-                }
-                .timeline-step.is-current .timeline-label {
-                    color: #4e7df0;
-                    font-weight: 700;
-                }
-                .timeline-label {
-                    font-size: 0.78rem;
-                    color: #9aa1b4;
-                    max-width: 90px;
-                    line-height: 1.3;
-                }
-                .timeline-step.is-done .timeline-label {
-                    color: #28a745;
-                    font-weight: 600;
-                }
-                @media (max-width: 576px) {
-                    .timeline-label { font-size: 0.68rem; max-width: 60px; }
-                    .timeline-dot { width: 30px; height: 30px; font-size: 13px; }
-                    .progress-timeline::before { top: 38px; }
-                }
-            </style>
+            <!-- Dark Mode Toggle Button -->
+            <button class="theme-toggle-btn" onclick="toggleMaintenanceTheme()" aria-label="تبديل الوضع الليلي">
+                <i class="fa fa-moon"></i>
+                <span class="theme-toggle-label">الوضع الليلي</span>
+            </button>
 
             <div class="maintenance-hero">
                 <div class="container">
@@ -186,8 +26,8 @@
                                         <div class="maintenance-icon-circle">
                                             <i class="fa fa-wrench"/>
                                         </div>
-                                        <h2 class="fw-bold mb-2" style="color:#2d3142;">مرحباً بك في مركز الصيانة الذكي</h2>
-                                        <p class="text-muted mb-0">أدخل رقم تتبع جهازك لمعرفة حالته فوراً</p>
+                                        <h2 class="fw-bold mb-2" style="color: #006dff;">مرحباً بك في مركز الصيانة الذكي</h2>
+                                        <p class="text-muted mb-0">أدخل رمز تتبع جهازك لمعرفة حالته فوراً</p>
                                     </div>
 
                                     <form action="/maintenance/track" method="POST" class="mt-4">
@@ -196,13 +36,39 @@
                                             <input type="text"
                                                    name="track_number"
                                                    class="form-control"
-                                                   placeholder="مثال: MT00001"
+                                                   placeholder="مثال: MT-A3KF8X"
                                                    t-att-value="track_number"
                                                    required="required"/>
                                             <span class="input-group-text">
                                                 <i class="fa fa-search"/>
                                             </span>
                                         </div>
+                                        <!-- CAPTCHA -->
+                                        <t t-if="captcha_question">
+                                            <div class="alert alert-warning rounded-3 border-0 mt-3 mb-3 shadow-sm">
+                                                <div class="d-flex align-items-center">
+                                                    <i class="fa fa-shield-alt fs-4 me-3"/>
+                                                    <div>
+                                                        <strong class="d-block small">التحقق الأمني</strong>
+                                                        <span class="small">يرجى الإجابة على السؤال التالي للتحقق من هويتك</span>
+                                                    </div>
+                                                </div>
+                                                <div class="mt-2">
+                                                    <label class="form-label fw-bold" t-esc="captcha_question"/>
+                                                    <div class="input-group">
+                                                        <input type="text"
+                                                               name="captcha_answer"
+                                                               class="form-control"
+                                                               placeholder="أدخل الإجابة"
+                                                               required="required"/>
+                                                        <input type="hidden"
+                                                               name="captcha_session_key"
+                                                               t-att-value="captcha_session_key"/>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </t>
+
                                         <button type="submit" class="btn btn-track btn-lg w-100">
                                             <i class="fa fa-search me-2"/> بحث عن الطلب
                                         </button>
@@ -235,8 +101,8 @@
 
                                         <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
                                             <div>
-                                                <h4 class="fw-bold mb-0" style="color:#2d3142;">تفاصيل الطلب</h4>
-                                                <span class="text-muted small">رقم التتبع: <strong t-esc="ticket.name"/></span>
+                                                <h4 class="fw-bold mb-0" style="color:var(--text-primary);">تفاصيل الطلب</h4>
+                                                <span class="text-muted small">رمز التتبع: <strong t-esc="ticket.tracking_code"/></span>
                                             </div>
 
                                             <t t-if="ticket.stage == 'draft'">
@@ -303,6 +169,45 @@
 
                                         </div>
 
+                                        <!-- Stage History / Audit -->
+                                        <t t-if="stage_history">
+                                            <div class="mt-3 mb-2">
+                                                <h6 class="fw-bold" style="color:var(--text-primary);">
+                                                    <i class="fa fa-history me-1"/> سجل التغييرات
+                                                </h6>
+                                            </div>
+                                            <div class="table-responsive">
+                                                <table class="history-table table table-sm table-borderless">
+                                                    <thead>
+                                                        <tr class="text-muted small">
+                                                            <th>التاريخ</th>
+                                                            <th>من</th>
+                                                            <th>إلى</th>
+                                                            <th>المصدر</th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody>
+                                                        <t t-foreach="stage_history" t-as="log">
+                                                            <tr>
+                                                                <td class="small text-muted">
+                                                                    <t t-esc="log.create_date"/>
+                                                                </td>
+                                                                <td class="small">
+                                                                    <t t-esc="log.old_value or '—'"/>
+                                                                </td>
+                                                                <td class="small fw-semibold text-success">
+                                                                    <t t-esc="log.new_value or '—'"/>
+                                                                </td>
+                                                                <td class="small text-muted">
+                                                                    <t t-esc="log.user_info or '—'"/>
+                                                                </td>
+                                                            </tr>
+                                                        </t>
+                                                    </tbody>
+                                                </table>
+                                            </div>
+                                        </t>
+
                                         <hr class="my-4"/>
 
                                         <!-- Details -->
@@ -349,59 +254,16 @@
 
     <template id="maintenance_request_page" name="صفحة إنشاء طلب صيانة">
         <t t-call="website.layout">
-            <style>
-                #wrapwrap > header#top,
-                #wrapwrap > footer {
-                    display: none !important;
-                }
-                #wrapwrap {
-                    min-height: 100vh;
-                }
-                #wrap {
-                    padding: 0 !important;
-                    margin: 0 !important;
-                }
-                .maintenance-hero {
-                    background: linear-gradient(135deg, #eef2f9 0%, #dce8f7 50%, #e8f0fb 100%);
-                    min-height: 100vh;
-                    padding: 60px 15px;
-                    display: flex;
-                    align-items: center;
-                }
-                .maintenance-card {
-                    border-radius: 18px;
-                    border: none;
-                }
-                .maintenance-icon-circle {
-                    width: 72px;
-                    height: 72px;
-                    border-radius: 50%;
-                    background: linear-gradient(135deg, #4e7df0, #6c5ce7);
-                    display: flex;
-                    align-items: center;
-                    justify-content: center;
-                    margin: 0 auto 18px auto;
-                    box-shadow: 0 8px 20px rgba(78, 125, 240, 0.35);
-                }
-                .maintenance-icon-circle i {
-                    color: #fff;
-                    font-size: 30px;
-                }
-                .btn-track {
-                    background: linear-gradient(135deg, #4e7df0, #6c5ce7);
-                    border: none;
-                    color: #fff;
-                    border-radius: 12px;
-                    padding: 14px;
-                    font-weight: 600;
-                    transition: all 0.25s ease;
-                }
-                .btn-track:hover {
-                    transform: translateY(-2px);
-                    box-shadow: 0 10px 20px rgba(78, 125, 240, 0.3);
-                    color: #fff;
-                }
-            </style>
+            <link rel="stylesheet" type="text/css" href="/maintenance_tracker/static/src/css/maintenance.css"/>
+
+            <script type="text/javascript" src="/maintenance_tracker/static/src/js/maintenance.js"></script>
+
+            <!-- Dark Mode Toggle Button -->
+            <button class="theme-toggle-btn" onclick="toggleMaintenanceTheme()" aria-label="تبديل الوضع الليلي">
+                <i class="fa fa-moon"></i>
+                <span class="theme-toggle-label">الوضع الليلي</span>
+            </button>
+
             <div class="maintenance-hero">
                 <div class="container">
                     <div class="row justify-content-center">
@@ -412,7 +274,7 @@
                                         <div class="maintenance-icon-circle">
                                             <i class="fa fa-wrench"/>
                                         </div>
-                                        <h2 class="fw-bold mb-2" style="color:#2d3142;">تقديم طلب صيانة جديد</h2>
+                                        <h2 class="fw-bold mb-2" style="color:var(--text-primary);">تقديم طلب صيانة جديد</h2>
                                         <p class="text-muted mb-0">املأ البيانات وسنتواصل معك لتأكيد الطلب.</p>
                                     </div>
 
@@ -424,9 +286,9 @@
                                                 <span t-esc="success_message"/>
                                                 <t t-if="ticket">
                                                     <div class="mt-2 small text-muted">
-                                                        رقم التتبع: <strong t-esc="ticket.name"/> - الحالة الحالية: <strong t-esc="ticket_status"/>
+                                                        رمز التتبع: <strong t-esc="ticket.tracking_code"/> - الحالة الحالية: <strong t-esc="ticket_status"/>
                                                         <br/>
-                                                        <a t-att-href="'/maintenance/track?track_number=%s' % ticket.name" class="text-decoration-none">عرض الحالة الآن</a>
+                                                        <a t-att-href="'/maintenance/track?track_number=%s' % ticket.tracking_code" class="text-decoration-none">عرض الحالة الآن</a>
                                                     </div>
                                                 </t>
                                             </div>
