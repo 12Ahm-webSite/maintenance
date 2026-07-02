@@ -37,7 +37,7 @@
         <field name="description">الشاشة لا تضيء بعد السقوط.</field>
         <field name="cost">120.00</field>
         <field name="priority">high</field>
-        <field name="expected_date">2026-07-05</field>
+        <field name="expected_date">2026-07-10</field>
         <field name="stage">under_review</field>
         <field name="request_origin">backend</field>
     </record>
@@ -50,7 +50,7 @@
         <field name="description">لا يعمل بعد تحديث النظام.</field>
         <field name="cost">260.00</field>
         <field name="priority">medium</field>
-        <field name="expected_date">2026-07-10</field>
+        <field name="expected_date">2026-07-12</field>
         <field name="stage">repairing</field>
         <field name="request_origin">backend</field>
     </record>
@@ -63,7 +63,7 @@
         <field name="description">الصوت يعمل لكن لا تظهر الصورة.</field>
         <field name="cost">190.00</field>
         <field name="priority">low</field>
-        <field name="expected_date">2026-07-12</field>
+        <field name="expected_date">2026-07-14</field>
         <field name="stage">draft</field>
         <field name="request_origin">backend</field>
     </record>
@@ -76,7 +76,7 @@
         <field name="description">الشاحن لا يتعرف على الجهاز.</field>
         <field name="cost">150.00</field>
         <field name="priority">medium</field>
-        <field name="expected_date">2026-07-01</field>
+        <field name="expected_date">2026-07-16</field>
         <field name="stage">ready</field>
         <field name="request_origin">backend</field>
     </record>
@@ -89,7 +89,7 @@
         <field name="description">الكيبورد لا يستجيب لبعض الأزرار.</field>
         <field name="cost">90.00</field>
         <field name="priority">low</field>
-        <field name="expected_date">2026-07-03</field>
+        <field name="expected_date">2026-07-18</field>
         <field name="stage">delivered</field>
         <field name="request_origin">backend</field>
     </record>
@@ -102,7 +102,7 @@
         <field name="description">لا تطبع الأوراق كاملة.</field>
         <field name="cost">130.00</field>
         <field name="priority">medium</field>
-        <field name="expected_date">2026-07-08</field>
+        <field name="expected_date">2026-07-20</field>
         <field name="stage">suspended</field>
         <field name="request_origin">backend</field>
     </record>
@@ -115,7 +115,7 @@
         <field name="description">الصورة تظهر مشوشة وغير واضحة.</field>
         <field name="cost">210.00</field>
         <field name="priority">high</field>
-        <field name="expected_date">2026-07-14</field>
+        <field name="expected_date">2026-07-22</field>
         <field name="stage">rejected</field>
         <field name="request_origin">backend</field>
     </record>
@@ -128,7 +128,7 @@
         <field name="description">الإنترنت ينقطع بشكل متكرر.</field>
         <field name="cost">75.00</field>
         <field name="priority">medium</field>
-        <field name="expected_date">2026-07-07</field>
+        <field name="expected_date">2026-07-24</field>
         <field name="stage">under_review</field>
         <field name="request_origin">backend</field>
     </record>
@@ -141,7 +141,7 @@
         <field name="description">جهاز بطيء جداً عند التشغيل.</field>
         <field name="cost">110.00</field>
         <field name="priority">high</field>
-        <field name="expected_date">2026-07-09</field>
+        <field name="expected_date">2026-07-26</field>
         <field name="stage">repairing</field>
         <field name="request_origin">backend</field>
     </record>
@@ -154,7 +154,7 @@
         <field name="description">زر الفأرة الأيسر لا يعمل.</field>
         <field name="cost">40.00</field>
         <field name="priority">low</field>
-        <field name="expected_date">2026-07-02</field>
+        <field name="expected_date">2026-07-28</field>
         <field name="stage">draft</field>
         <field name="request_origin">backend</field>
     </record>
@@ -167,7 +167,7 @@
         <field name="description">لا يوجد صوت في الجهة اليمنى.</field>
         <field name="cost">55.00</field>
         <field name="priority">low</field>
-        <field name="expected_date">2026-07-06</field>
+        <field name="expected_date">2026-07-30</field>
         <field name="stage">ready</field>
         <field name="request_origin">backend</field>
     </record>
@@ -180,7 +180,7 @@
         <field name="description">الميكروفون لا يلتقط الصوت.</field>
         <field name="cost">70.00</field>
         <field name="priority">medium</field>
-        <field name="expected_date">2026-07-11</field>
+        <field name="expected_date">2026-08-01</field>
         <field name="stage">repairing</field>
         <field name="request_origin">backend</field>
     </record>
@@ -193,7 +193,7 @@
         <field name="description">بطارية الجهاز تنفد بسرعة.</field>
         <field name="cost">85.00</field>
         <field name="priority">high</field>
-        <field name="expected_date">2026-07-04</field>
+        <field name="expected_date">2026-08-03</field>
         <field name="stage">under_review</field>
         <field name="request_origin">backend</field>
     </record>
@@ -206,7 +206,7 @@
         <field name="description">الصورة تصبح سوداء فجأة.</field>
         <field name="cost">180.00</field>
         <field name="priority">medium</field>
-        <field name="expected_date">2026-07-05</field>
+        <field name="expected_date">2026-08-05</field>
         <field name="stage">delivered</field>
         <field name="request_origin">backend</field>
     </record>
@@ -219,7 +219,7 @@
         <field name="description">لوحة اللمس لا تستجيب أحياناً.</field>
         <field name="cost">145.00</field>
         <field name="priority">high</field>
-        <field name="expected_date">2026-07-13</field>
+        <field name="expected_date">2026-08-07</field>
         <field name="stage">suspended</field>
         <field name="request_origin">backend</field>
     </record>
@@ -232,7 +232,7 @@
         <field name="description">التوصيل لا يعمل بشكل ثابت.</field>
         <field name="cost">60.00</field>
         <field name="priority">medium</field>
-        <field name="expected_date">2026-07-08</field>
+        <field name="expected_date">2026-08-09</field>
         <field name="stage">under_review</field>
         <field name="request_origin">backend</field>
     </record>
@@ -245,7 +245,7 @@
         <field name="description">الشاشة لا تستجيب للمس.</field>
         <field name="cost">95.00</field>
         <field name="priority">high</field>
-        <field name="expected_date">2026-07-16</field>
+        <field name="expected_date">2026-08-11</field>
         <field name="stage">draft</field>
         <field name="request_origin">backend</field>
     </record>
@@ -258,7 +258,7 @@
         <field name="description">التسجيل يقطع بعد بضع ثواني.</field>
         <field name="cost">65.00</field>
         <field name="priority">low</field>
-        <field name="expected_date">2026-07-04</field>
+        <field name="expected_date">2026-08-13</field>
         <field name="stage">repairing</field>
         <field name="request_origin">backend</field>
     </record>
@@ -271,7 +271,7 @@
         <field name="description">الكاميرا لا تعمل في الوضع الليلي.</field>
         <field name="cost">115.00</field>
         <field name="priority">medium</field>
-        <field name="expected_date">2026-07-15</field>
+        <field name="expected_date">2026-08-15</field>
         <field name="stage">ready</field>
         <field name="request_origin">backend</field>
     </record>
@@ -284,7 +284,7 @@
         <field name="description">التلفاز يغلق نفسه بعد تشغيله.</field>
         <field name="cost">175.00</field>
         <field name="priority">high</field>
-        <field name="expected_date">2026-07-18</field>
+        <field name="expected_date">2026-08-17</field>
         <field name="stage">delivered</field>
         <field name="request_origin">backend</field>
     </record>

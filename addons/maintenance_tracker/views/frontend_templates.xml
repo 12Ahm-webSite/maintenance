@@ -15,6 +15,19 @@
 
             <div class="maintenance-hero">
                 <div class="container">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <div class="site-brand text-white fw-bold">مركز الصيانة</div>
+                        <div>
+                            <t t-if="request.session.uid">
+                                <span class="me-3 text-white-50">مرحباً <t t-esc="request.env.user.name"/></span>
+                                <a href="/logout" class="btn btn-sm btn-outline-light">تسجيل الخروج</a>
+                            </t>
+                            <t t-if="not request.session.uid">
+                                <a href="/login" class="btn btn-sm btn-outline-light me-2">تسجيل الدخول</a>
+                                <a href="/contactus" class="btn btn-sm btn-outline-light">تواصل معنا</a>
+                            </t>
+                        </div>
+                    </div>
                     <div class="row justify-content-center">
                         <div class="col-lg-7 col-md-9">
 
@@ -79,6 +92,13 @@
                                             <small>هل تريد تقديم طلب صيانة جديد؟ اضغط هنا</small>
                                         </a>
                                     </div>
+                                    <t t-if="not request.session.uid">
+                                        <div class="text-center mt-2">
+                                            <a href="/login" class="text-decoration-none">
+                                                <small>تسجيل الدخول للوصول المخصص</small>
+                                            </a>
+                                        </div>
+                                    </t>
 
                                     <!-- Error Alert -->
                                     <t t-if="error_message">
@@ -96,77 +116,88 @@
 
                             <!-- Result Card -->
                             <t t-if="ticket">
-                                <div class="card maintenance-card shadow-lg mt-4">
+                                <div class="card maintenance-card result-card shadow-lg mt-4">
                                     <div class="card-body p-4 p-md-5">
 
-                                        <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+                                        <div class="result-header mb-4">
                                             <div>
-                                                <h4 class="fw-bold mb-0" style="color:var(--text-primary);">تفاصيل الطلب</h4>
-                                                <span class="text-muted small">رمز التتبع: <strong t-esc="ticket.tracking_code"/></span>
+                                                <span class="eyebrow-label">حالة طلب الصيانة</span>
+                                                <h3 class="result-title mb-1">طلب <span t-esc="ticket.tracking_code"/></h3>
+                                                <p class="text-muted mb-0">آخر حالة مسجلة لطلبك لدى فريق الصيانة.</p>
                                             </div>
+                                            <span t-attf-class="status-pill #{current_status.get('badge_class')}">
+                                                <i t-att-class="current_status.get('icon')"/>
+                                                <span t-esc="current_status.get('label')"/>
+                                            </span>
+                                        </div>
 
-                                            <t t-if="ticket.stage == 'draft'">
-                                                <span class="badge bg-secondary result-badge">استلمنا الجهاز</span>
-                                            </t>
-                                            <t t-if="ticket.stage == 'under_review'">
-                                                <span class="badge bg-warning text-dark result-badge">تحت الفحص</span>
-                                            </t>
-                                            <t t-if="ticket.stage == 'repairing'">
-                                                <span class="badge bg-info text-dark result-badge">جاري الإصلاح</span>
-                                            </t>
-                                            <t t-if="ticket.stage == 'ready'">
-                                                <span class="badge bg-primary result-badge">جاهز للتسليم</span>
-                                            </t>
-                                            <t t-if="ticket.stage == 'delivered'">
-                                                <span class="badge bg-success result-badge">تم التسليم</span>
-                                            </t>
+                                        <div t-attf-class="status-summary #{current_status.get('badge_class')}">
+                                            <div class="status-summary-icon">
+                                                <i t-att-class="current_status.get('icon')"/>
+                                            </div>
+                                            <div>
+                                                <h4 t-esc="current_status.get('label')"/>
+                                                <p t-esc="current_status.get('description')"/>
+                                            </div>
                                         </div>
 
                                         <!-- Visual Timeline -->
                                         <div class="progress-timeline mb-4">
-
-                                            <t t-set="stages_order" t-value="['draft', 'under_review', 'repairing', 'ready', 'delivered']"/>
-                                            <t t-set="current_index" t-value="stages_order.index(ticket.stage)"/>
-
-                                            <div t-attf-class="timeline-step #{'is-done' if current_index > 0 else ('is-current' if current_index == 0 else '')}">
-                                                <div class="timeline-dot">
-                                                    <t t-if="current_index > 0"><i class="fa fa-check"/></t>
-                                                    <t t-else=""><i class="fa fa-box"/></t>
+                                            <t t-foreach="status_steps" t-as="step">
+                                                <div t-attf-class="timeline-step is-#{step.get('state')}">
+                                                    <div class="timeline-dot">
+                                                        <t t-if="step.get('state') == 'done'"><i class="fa fa-check"/></t>
+                                                        <t t-else=""><i t-att-class="step.get('icon')"/></t>
+                                                    </div>
+                                                    <span class="timeline-label" t-esc="step.get('label')"/>
                                                 </div>
-                                                <span class="timeline-label">استلمنا الجهاز</span>
-                                            </div>
+                                            </t>
+                                        </div>
 
-                                            <div t-attf-class="timeline-step #{'is-done' if current_index > 1 else ('is-current' if current_index == 1 else '')}">
-                                                <div class="timeline-dot">
-                                                    <t t-if="current_index > 1"><i class="fa fa-check"/></t>
-                                                    <t t-else=""><i class="fa fa-search"/></t>
+                                        <t t-if="is_exception_stage">
+                                            <div class="exception-note mb-4">
+                                                <i t-att-class="current_status.get('icon')"/>
+                                                <span>هذه الحالة خارج مسار الصيانة الاعتيادي، لذلك يظهر المسار الزمني كمرجع فقط.</span>
+                                            </div>
+                                        </t>
+
+                                        <div class="quick-info-grid mb-4">
+                                            <div class="quick-info-item">
+                                                <i class="fa fa-clock"/>
+                                                <div>
+                                                    <span>آخر تحديث</span>
+                                                    <strong t-esc="last_update or 'غير متوفر'"/>
                                                 </div>
-                                                <span class="timeline-label">تحت الفحص</span>
                                             </div>
-
-                                            <div t-attf-class="timeline-step #{'is-done' if current_index > 2 else ('is-current' if current_index == 2 else '')}">
-                                                <div class="timeline-dot">
-                                                    <t t-if="current_index > 2"><i class="fa fa-check"/></t>
-                                                    <t t-else=""><i class="fa fa-cogs"/></t>
+                                            <div class="quick-info-item">
+                                                <i class="fa fa-calendar-check"/>
+                                                <div>
+                                                    <span>التسليم المتوقع</span>
+                                                    <strong t-esc="ticket.expected_date or 'لم يحدد بعد'"/>
                                                 </div>
-                                                <span class="timeline-label">جاري الإصلاح</span>
                                             </div>
-
-                                            <div t-attf-class="timeline-step #{'is-done' if current_index > 3 else ('is-current' if current_index == 3 else '')}">
-                                                <div class="timeline-dot">
-                                                    <t t-if="current_index > 3"><i class="fa fa-check"/></t>
-                                                    <t t-else=""><i class="fa fa-box-open"/></t>
+                                            <div class="quick-info-item">
+                                                <i class="fa fa-user-cog"/>
+                                                <div>
+                                                    <span>الفني المسؤول</span>
+                                                    <strong t-esc="ticket.technician_id.name or 'قيد التوزيع'"/>
                                                 </div>
-                                                <span class="timeline-label">جاهز للتسليم</span>
                                             </div>
+                                        </div>
 
-                                            <div t-attf-class="timeline-step #{'is-current' if current_index == 4 else ''}">
-                                                <div class="timeline-dot">
-                                                    <i class="fa fa-flag-checkered"/>
-                                                </div>
-                                                <span class="timeline-label">تم التسليم</span>
-                                            </div>
-
+                                        <div class="support-actions mb-4">
+                                            <a t-if="support_phone_link" t-att-href="'tel:%s' % support_phone_link" class="btn btn-support">
+                                                <i class="fa fa-phone me-2"/> اتصال سريع
+                                            </a>
+                                            <a t-if="support_whatsapp_link" t-att-href="'https://wa.me/00967770923337%s' % support_whatsapp_link" class="btn btn-support btn-support-whatsapp">
+                                                <i class="fa fa-whatsapp me-2"/> WhatsApp
+                                            </a>
+                                            <a href="/contactus" class="btn btn-support btn-support-light">
+                                                <i class="fa fa-headphones me-2"/> الدعم السريع
+                                            </a>
+                                            <a href="/maintenance/request" class="btn btn-support btn-support-light">
+                                                <i class="fa fa-plus me-2"/> طلب جديد
+                                            </a>
                                         </div>
 
                                         <!-- Stage History / Audit -->
@@ -211,33 +242,45 @@
                                         <hr class="my-4"/>
 
                                         <!-- Details -->
-                                        <div class="row">
-                                            <div class="col-md-6">
-                                                <div class="info-row">
-                                                    <div class="info-label">اسم العميل</div>
-                                                    <div class="info-value" t-esc="ticket.customer_name"/>
+                                        <div class="details-grid">
+                                            <div class="info-row">
+                                                <div class="info-label">اسم العميل</div>
+                                                <div class="info-value" t-esc="ticket.customer_name"/>
+                                            </div>
+                                            <div class="info-row">
+                                                <div class="info-label">نوع الجهاز</div>
+                                                <div class="info-value" t-esc="ticket.device_name"/>
+                                            </div>
+                                            <div class="info-row">
+                                                <div class="info-label">الأولوية</div>
+                                                <div class="info-value">
+                                                    <t t-if="ticket.priority == 'low'">منخفضة</t>
+                                                    <t t-if="ticket.priority == 'medium'">متوسطة</t>
+                                                    <t t-if="ticket.priority == 'high'">عالية</t>
                                                 </div>
                                             </div>
-                                            <div class="col-md-6">
-                                                <div class="info-row">
-                                                    <div class="info-label">نوع الجهاز</div>
-                                                    <div class="info-value" t-esc="ticket.device_name"/>
+                                            <div class="info-row">
+                                                <div class="info-label">تكلفة الصيانة</div>
+                                                <div class="info-value text-success">
+                                                    <t t-esc="ticket.cost"/> ريال
                                                 </div>
                                             </div>
-                                            <div class="col-12">
-                                                <div class="info-row">
-                                                    <div class="info-label">وصف المشكلة</div>
-                                                    <div class="info-value" t-esc="ticket.description"/>
-                                                </div>
+                                            <div class="info-row info-row-wide">
+                                                <div class="info-label">وصف المشكلة</div>
+                                                <div class="info-value" t-esc="ticket.description"/>
                                             </div>
-                                            <div class="col-12">
-                                                <div class="info-row">
-                                                    <div class="info-label">تكلفة الصيانة</div>
-                                                    <div class="info-value text-success fs-5">
-                                                        <t t-esc="ticket.cost"/> ريال
-                                                    </div>
+                                            <t t-if="ticket.internal_notes">
+                                                <div class="info-row info-row-wide technician-note">
+                                                    <div class="info-label">ملاحظات الفني</div>
+                                                    <div class="info-value" t-esc="ticket.internal_notes"/>
                                                 </div>
-                                            </div>
+                                            </t>
+                                            <t t-if="not ticket.internal_notes">
+                                                <div class="info-row info-row-wide technician-note">
+                                                    <div class="info-label">ملاحظات الفني</div>
+                                                    <div class="info-value">لا توجد ملاحظات فنية ظاهرة حالياً.</div>
+                                                </div>
+                                            </t>
                                         </div>
 
                                     </div>
@@ -266,6 +309,19 @@
 
             <div class="maintenance-hero">
                 <div class="container">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <div class="site-brand text-white fw-bold">مركز الصيانة</div>
+                        <div>
+                            <t t-if="request.session.uid">
+                                <span class="me-3 text-white-50">مرحباً <t t-esc="request.env.user.name"/></span>
+                                <a href="/logout" class="btn btn-sm btn-outline-light">تسجيل الخروج</a>
+                            </t>
+                            <t t-if="not request.session.uid">
+                                <a href="/login" class="btn btn-sm btn-outline-light me-2">تسجيل الدخول</a>
+                                <a href="/contactus" class="btn btn-sm btn-outline-light">تواصل معنا</a>
+                            </t>
+                        </div>
+                    </div>
                     <div class="row justify-content-center">
                         <div class="col-lg-7 col-md-9">
                             <div class="card maintenance-card shadow-lg">
@@ -347,6 +403,144 @@
                                             <small>تتبع حالة طلب سابق</small>
                                         </a>
                                     </div>
+                                    <t t-if="not request.session.uid">
+                                        <div class="text-center mt-2">
+                                            <a href="/login" class="text-decoration-none">
+                                                <small>تسجيل الدخول للوصول المخصص</small>
+                                            </a>
+                                        </div>
+                                    </t>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <template id="login_page" name="صفحة تسجيل الدخول">
+        <t t-call="website.layout">
+            <link rel="stylesheet" type="text/css" href="/maintenance_tracker/static/src/css/maintenance.css"/>
+            <div class="maintenance-hero">
+                <div class="container">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <div class="site-brand text-white fw-bold">مركز الصيانة</div>
+                        <div>
+                            <a href="/maintenance/track" class="btn btn-sm btn-outline-light me-2">متابعة كزائر</a>
+                            <a href="/contactus" class="btn btn-sm btn-outline-light">تواصل معنا</a>
+                        </div>
+                    </div>
+                    <div class="row justify-content-center">
+                        <div class="col-lg-5 col-md-7">
+                            <div class="card maintenance-card shadow-lg">
+                                <div class="card-body p-4 p-md-5">
+                                    <div class="text-center mb-4">
+                                        <div class="maintenance-icon-circle">
+                                            <i class="fa fa-lock"/>
+                                        </div>
+                                        <h2 class="fw-bold mb-2" style="color:var(--text-primary);">تسجيل الدخول</h2>
+                                        <p class="text-muted mb-0">استخدم بيانات حسابك في Odoo للوصول إلى النظام.</p>
+                                    </div>
+
+                                    <t t-if="error_message">
+                                        <div class="alert alert-danger rounded-3 border-0 shadow-sm" role="alert">
+                                            <i class="fa fa-exclamation-triangle me-2"/>
+                                            <span t-esc="error_message"/>
+                                        </div>
+                                    </t>
+
+                                    <form action="/login" method="POST" class="mt-4">
+                                        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                        <div class="mb-3">
+                                            <label class="form-label">اسم المستخدم</label>
+                                            <input type="text" name="login" class="form-control" required="required"/>
+                                        </div>
+                                        <div class="mb-3">
+                                            <label class="form-label">كلمة المرور</label>
+                                            <input type="password" name="password" class="form-control" required="required"/>
+                                        </div>
+                                        <button type="submit" class="btn btn-track btn-lg w-100">
+                                            <i class="fa fa-sign-in-alt me-2"/> دخول
+                                        </button>
+                                    </form>
+
+                                    <div class="text-center mt-3">
+                                        <a href="/maintenance/track" class="text-decoration-none">متابعة كزائر</a>
+                                    </div>
+
+                                    <t t-if="request.session.uid">
+                                        <div class="text-center mt-3">
+                                            <a href="/logout" class="btn btn-outline-secondary btn-sm">تسجيل الخروج</a>
+                                        </div>
+                                    </t>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <template id="contactus_page" name="صفحة التواصل">
+        <t t-call="website.layout">
+            <link rel="stylesheet" type="text/css" href="/maintenance_tracker/static/src/css/maintenance.css"/>
+            <div class="maintenance-hero">
+                <div class="container">
+                    <t t-if="request.session.uid">
+                        <div class="d-flex justify-content-end mb-3">
+                            <span class="me-2 text-white-50">مرحباً <t t-esc="request.env.user.name"/></span>
+                            <a href="/logout" class="btn btn-sm btn-outline-light">تسجيل الخروج</a>
+                        </div>
+                    </t>
+                    <div class="row justify-content-center">
+                        <div class="col-lg-7 col-md-9">
+                            <div class="card maintenance-card shadow-lg">
+                                <div class="card-body p-4 p-md-5">
+                                    <div class="text-center mb-4">
+                                        <div class="maintenance-icon-circle">
+                                            <i class="fa fa-headphones"/>
+                                        </div>
+                                        <h2 class="fw-bold mb-2" style="color:var(--text-primary);">تواصل معنا</h2>
+                                        <p class="text-muted mb-0">أرسل لنا استفسارك وسنرد عليك في أقرب وقت.</p>
+                                    </div>
+
+                                    <t t-if="success_message">
+                                        <div class="alert alert-success rounded-3 border-0 shadow-sm" role="alert">
+                                            <i class="fa fa-check-circle me-2"/>
+                                            <span t-esc="success_message"/>
+                                        </div>
+                                    </t>
+                                    <t t-if="error_message">
+                                        <div class="alert alert-danger rounded-3 border-0 shadow-sm" role="alert">
+                                            <i class="fa fa-exclamation-triangle me-2"/>
+                                            <span t-esc="error_message"/>
+                                        </div>
+                                    </t>
+
+                                    <form action="/contactus" method="POST" class="mt-4">
+                                        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                        <div class="mb-3">
+                                            <label class="form-label">الاسم</label>
+                                            <input type="text" name="name" class="form-control" required="required" t-att-value="values.get('name', '')"/>
+                                        </div>
+                                        <div class="mb-3">
+                                            <label class="form-label">البريد الإلكتروني</label>
+                                            <input type="email" name="email" class="form-control" required="required" t-att-value="values.get('email', '')"/>
+                                        </div>
+                                        <div class="mb-3">
+                                            <label class="form-label">رقم الهاتف</label>
+                                            <input type="text" name="phone" class="form-control" t-att-value="values.get('phone', '')"/>
+                                        </div>
+                                        <div class="mb-3">
+                                            <label class="form-label">الرسالة</label>
+                                            <textarea name="message" class="form-control" rows="5" required="required"><t t-esc="values.get('message', '')"/></textarea>
+                                        </div>
+                                        <button type="submit" class="btn btn-track btn-lg w-100">
+                                            <i class="fa fa-paper-plane me-2"/> إرسال الرسالة
+                                        </button>
+                                    </form>
                                 </div>
                             </div>
                         </div>

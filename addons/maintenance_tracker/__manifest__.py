@@ -11,7 +11,7 @@ Maintenance Tracker
 """,
     'author': 'Your Company',
     'website': 'https://www.example.com',
-    'depends': ['base', 'website'],
+    'depends': ['base', 'mail', 'website'],
     'data': [
         'security/ir.model.access.csv',
         'data/maintenance_sequence.xml',

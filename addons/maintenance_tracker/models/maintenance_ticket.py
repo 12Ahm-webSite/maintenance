@@ -127,6 +127,52 @@ class MaintenanceTicket(models.Model):
     def _default_name(self):
         return self.env['ir.sequence'].next_by_code('maintenance.ticket') or 'New'
 
+    def _get_stage_label(self, stage):
+        stage_labels = {
+            'draft': 'استلمنا الجهاز',
+            'under_review': 'تحت الفحص',
+            'repairing': 'جاري الإصلاح',
+            'ready': 'جاهز للتسليم',
+            'delivered': 'تم التسليم',
+            'suspended': 'معلق',
+            'rejected': 'مرفوض',
+        }
+        return stage_labels.get(stage, stage or 'غير محدد')
+
+    def _send_stage_change_email(self, new_stage):
+        """Send email notification to the customer when a ticket status changes."""
+        if not self.customer_email:
+            return
+        if not new_stage:
+            return
+
+        base_url = self.env['ir.config_parameter'].sudo().get_param('web.base.url', 'http://localhost:8069')
+        tracking_url = f"{base_url}/maintenance/track?track_number={self.tracking_code}"
+        stage_label = self._get_stage_label(new_stage)
+        subject = f"تحديث حالة طلب الصيانة #{self.tracking_code}"
+        body_html = f"""
+            <div style="font-family:Arial,sans-serif;direction:rtl;text-align:right;">
+                <h3>تحديث حالة طلب الصيانة</h3>
+                <p>مرحبًا {self.customer_name or 'العميل'}،</p>
+                <p>تم تحديث حالة طلب الصيانة رقم <strong>{self.tracking_code}</strong> إلى <strong>{stage_label}</strong>.</p>
+                <p>يمكنك متابعة الحالة عبر الرابط التالي:</p>
+                <p><a href="{tracking_url}">{tracking_url}</a></p>
+                <p>شكرًا لاستخدام خدماتنا.</p>
+            </div>
+        """
+
+        try:
+            mail = self.env['mail.mail'].sudo().create({
+                'subject': subject,
+                'body_html': body_html,
+                'email_to': self.customer_email,
+                'email_from': self.env.company.email or 'noreply@example.com',
+                'auto_delete': True,
+            })
+            mail.send()
+        except Exception as e:
+            _logger.warning("Failed to send maintenance stage email for ticket %s: %s", self.id, e)
+
     @api.model
     def create(self, vals):
         if not vals.get('name') or vals.get('name') == 'New':
@@ -144,6 +190,8 @@ class MaintenanceTicket(models.Model):
         if 'stage' in vals:
             for rec in self:
                 self._log_audit(rec, 'status_change', old_stages.get(rec.id), rec.stage)
+                if old_stages.get(rec.id) != rec.stage:
+                    rec._send_stage_change_email(rec.stage)
         return result
 
     @api.model

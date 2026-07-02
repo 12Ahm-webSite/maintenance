@@ -16,7 +16,7 @@
                             <field name="name" readonly="1"/>
                         </h1>
                         <div class="mt-2">
-                            <span class="badge bg-info">
+                            <span class="badge bg-info" style="width: 30%;">
                                 رمز التتبع العام: <field name="tracking_code" readonly="1"/>
                             </span>
                         </div>

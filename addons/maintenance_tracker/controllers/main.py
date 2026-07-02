@@ -14,6 +14,63 @@ MAX_FAILED_ATTEMPTS = 3             # Failed attempts before CAPTCHA
 MAX_FAILED_ATTEMPTS_BEFORE_BLOCK = 6  # Failed attempts before temporary block
 BLOCK_DURATION_SECONDS = 300       # Block duration (5 minutes)
 
+STAGE_LABELS = {
+    'draft': 'استلمنا الجهاز',
+    'under_review': 'تحت الفحص',
+    'repairing': 'جاري الإصلاح',
+    'ready': 'جاهز للتسليم',
+    'delivered': 'تم التسليم',
+    'suspended': 'معلق',
+    'rejected': 'مرفوض',
+}
+
+STAGE_DETAILS = {
+    'draft': {
+        'label': STAGE_LABELS['draft'],
+        'description': 'تم تسجيل طلبك واستلام الجهاز لدى فريق الصيانة.',
+        'icon': 'fa fa-box',
+        'badge_class': 'status-draft',
+    },
+    'under_review': {
+        'label': STAGE_LABELS['under_review'],
+        'description': 'الفريق يفحص الجهاز حالياً لتحديد سبب المشكلة.',
+        'icon': 'fa fa-search',
+        'badge_class': 'status-review',
+    },
+    'repairing': {
+        'label': STAGE_LABELS['repairing'],
+        'description': 'بدأ الفني العمل على الإصلاح ومتابعة القطع المطلوبة.',
+        'icon': 'fa fa-cogs',
+        'badge_class': 'status-repairing',
+    },
+    'ready': {
+        'label': STAGE_LABELS['ready'],
+        'description': 'جهازك جاهز للاستلام. يمكنك التواصل معنا لتأكيد الموعد.',
+        'icon': 'fa fa-box-open',
+        'badge_class': 'status-ready',
+    },
+    'delivered': {
+        'label': STAGE_LABELS['delivered'],
+        'description': 'تم تسليم الجهاز وإغلاق طلب الصيانة.',
+        'icon': 'fa fa-check-circle',
+        'badge_class': 'status-delivered',
+    },
+    'suspended': {
+        'label': STAGE_LABELS['suspended'],
+        'description': 'الطلب متوقف مؤقتاً بانتظار معلومة أو موافقة إضافية.',
+        'icon': 'fa fa-pause-circle',
+        'badge_class': 'status-suspended',
+    },
+    'rejected': {
+        'label': STAGE_LABELS['rejected'],
+        'description': 'تم رفض الطلب أو تعذر إكمال الصيانة حسب تقييم الفريق.',
+        'icon': 'fa fa-times-circle',
+        'badge_class': 'status-rejected',
+    },
+}
+
+TRACKING_STAGES = ['draft', 'under_review', 'repairing', 'ready', 'delivered']
+
 
 class MaintenanceTrackerController(http.Controller):
 
@@ -170,6 +227,142 @@ class MaintenanceTrackerController(http.Controller):
         except Exception as e:
             _logger.warning("Failed to log audit search: %s", e)
 
+    def _is_admin_user(self):
+        """Return True when the current user is an admin-like user."""
+        user = request.env.user
+        if not user:
+            return False
+        try:
+            return user._is_admin()
+        except Exception:
+            return user.has_group('base.group_system') or user.has_group('base.group_erp_manager')
+
+    def _home_redirect(self):
+        """Redirect an authenticated user to the proper landing page."""
+        if request.session.uid:
+            return '/web' if self._is_admin_user() else '/maintenance/track'
+        return '/login'
+
+    def _get_user_context(self):
+        return {
+            'is_logged_in': bool(request.session.uid),
+            'current_user_name': request.env.user.name if request.session.uid else '',
+        }
+
+    def _get_tracking_context(self, ticket, stage_history):
+        """Prepare display-only tracking data for the public customer page."""
+        if not ticket:
+            return {}
+
+        current_stage = ticket.stage or 'draft'
+        current_index = (
+            TRACKING_STAGES.index(current_stage)
+            if current_stage in TRACKING_STAGES
+            else -1
+        )
+        last_change = stage_history[:1] if stage_history else None
+        last_update = last_change.create_date if last_change else ticket.write_date
+        website = getattr(request, 'website', None)
+        company = website.company_id if website else request.env.company
+        support_phone = company.phone or company.mobile or ''
+
+        status_steps = []
+        for index, stage_key in enumerate(TRACKING_STAGES):
+            meta = STAGE_DETAILS[stage_key]
+            if current_stage not in TRACKING_STAGES:
+                step_state = 'muted'
+            elif index < current_index:
+                step_state = 'done'
+            elif index == current_index:
+                step_state = 'current'
+            else:
+                step_state = 'pending'
+
+            status_steps.append({
+                'key': stage_key,
+                'label': meta['label'],
+                'icon': meta['icon'],
+                'state': step_state,
+            })
+
+        return {
+            'current_status': STAGE_DETAILS.get(current_stage, STAGE_DETAILS['draft']),
+            'status_steps': status_steps,
+            'is_exception_stage': current_stage not in TRACKING_STAGES,
+            'last_update': last_update,
+            'support_phone': support_phone,
+            'support_phone_link': ''.join(ch for ch in support_phone if ch.isdigit() or ch == '00967770923337'),
+            'support_whatsapp_link': ''.join(ch for ch in support_phone if ch.isdigit()),
+        }
+
+    # =====================================================================
+    # Public auth and routing
+    # =====================================================================
+
+    @http.route('/', type='http', auth='public', website=True, methods=['GET'])
+    def maintenance_home(self, **kwargs):
+        return request.redirect(self._home_redirect())
+
+    @http.route('/login', type='http', auth='public', website=True, methods=['GET', 'POST'], csrf=True)
+    def maintenance_login(self, **kwargs):
+        error_message = None
+        if request.session.uid:
+            return request.redirect(self._home_redirect())
+
+        if request.httprequest.method == 'POST':
+            login = (kwargs.get('login') or '').strip()
+            password = kwargs.get('password') or ''
+            db_name = kwargs.get('db') or request.session.db or request.env.cr.dbname
+            if login and password:
+                try:
+                    uid = request.session.authenticate(db_name, login, password)
+                except Exception:
+                    error_message = 'اسم المستخدم أو كلمة المرور غير صحيحة.'
+                else:
+                    if uid:
+                        return request.redirect('/web' if self._is_admin_user() else '/maintenance/track')
+            else:
+                error_message = 'يرجى إدخال اسم المستخدم وكلمة المرور.'
+
+        return request.render('maintenance_tracker.login_page', {
+            'error_message': error_message,
+            **self._get_user_context(),
+        })
+
+    @http.route('/logout', type='http', auth='public', website=True, methods=['GET'])
+    def maintenance_logout(self, **kwargs):
+        request.session.logout(keep_db=True)
+        return request.redirect('/login')
+
+    @http.route('/contactus', type='http', auth='public', website=True, methods=['GET', 'POST'], csrf=True)
+    def maintenance_contactus(self, **kwargs):
+        error_message = None
+        success_message = None
+        values = {
+            'name': kwargs.get('name', ''),
+            'email': kwargs.get('email', ''),
+            'phone': kwargs.get('phone', ''),
+            'message': kwargs.get('message', ''),
+        }
+
+        if request.httprequest.method == 'POST':
+            name = (kwargs.get('name') or '').strip()
+            email = (kwargs.get('email') or '').strip()
+            phone = (kwargs.get('phone') or '').strip()
+            message = (kwargs.get('message') or '').strip()
+            if not name or not email or not message:
+                error_message = 'يرجى تعبئة الاسم والبريد والرسالة.'
+            else:
+                success_message = 'تم استلام رسالتك بنجاح. سنعود إليك قريباً.'
+                values = {'name': '', 'email': '', 'phone': '', 'message': ''}
+
+        return request.render('maintenance_tracker.contactus_page', {
+            'error_message': error_message,
+            'success_message': success_message,
+            'values': values,
+            **self._get_user_context(),
+        })
+
     # =====================================================================
     # Route: Track maintenance ticket
     # =====================================================================
@@ -257,10 +450,12 @@ class MaintenanceTrackerController(http.Controller):
 
         # Load stage history for display
         stage_history = []
+        tracking_context = {}
         if ticket:
             stage_history = ticket.stage_history_ids.sudo().filtered(
                 lambda h: h.action_type == 'status_change'
             )
+            tracking_context = self._get_tracking_context(ticket, stage_history)
 
         return request.render('maintenance_tracker.maintenance_track_page', {
             'ticket': ticket,
@@ -270,6 +465,7 @@ class MaintenanceTrackerController(http.Controller):
             'captcha_session_key': captcha_session_key,
             'needs_captcha': needs_captcha,
             'stage_history': stage_history,
+            **tracking_context,
         })
 
     # =====================================================================
@@ -342,14 +538,7 @@ class MaintenanceTrackerController(http.Controller):
                         'expected_date': '',
                     }
 
-        status_labels = {
-            'draft': 'استلمنا الجهاز',
-            'under_review': 'تحت الفحص',
-            'repairing': 'جاري الإصلاح',
-            'ready': 'جاهز للتسليم',
-            'delivered': 'تم التسليم',
-        }
-        ticket_status = status_labels.get(ticket.stage) if ticket else None
+        ticket_status = STAGE_LABELS.get(ticket.stage) if ticket else None
 
         return request.render('maintenance_tracker.maintenance_request_page', {
             'error_message': error_message,
